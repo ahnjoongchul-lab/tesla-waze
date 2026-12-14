@@ -29,7 +29,7 @@
   .limit-sub { font-size: 9px; font-weight: 700; color: #e11d48; margin-top: -3px; }
 
   .cam-alert { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(225, 29, 72, 0.95); padding: 10px 20px; border-radius: 30px; font-weight: 700; font-size: 15px; z-index: 1001; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.6); white-space: nowrap; }
-  .recenter-btn { position: absolute; bottom: 16px; right: 16px; background: rgba(18, 23, 34, 0.9); border: 1px solid #2e3852; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; z-index: 1001; }
+  .recenter-btn { position: absolute; bottom: 16px; right: 16px; background: rgba(18, 23, 34, 0.9); border: 1px solid #2e3852; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; z-index: 1001; cursor: pointer; }
 
   @media (orientation: landscape) {
     #app { flex-direction: row; }
@@ -64,7 +64,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 
 const carIcon = L.divIcon({
   className: 'car-marker',
   html: `<div id="arrow" style="width:28px;height:28px;background:#38bdf8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 12px #38bdf8;display:flex;align-items:center;justify-content:center;font-size:14px;">▲</div>`,
-  iconSize:, iconAnchor: [14, 14]
+  iconSize:,
+  iconAnchor: [14, 14]
 });
 const carMarker = L.marker([-27.5715, 153.0615], { icon: carIcon }).addTo(map);
 

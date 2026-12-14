@@ -2,14 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Tesla-Waze Pro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tesla-Waze</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tesla-Waze">
+<meta name="theme-color" content="#121212">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2318181c'/%3E%3Ccircle cx='90' cy='90' r='68' fill='%232563eb' opacity='0.2'/%3E%3Cpath fill='%233b82f6' stroke='%23ffffff' stroke-width='6' stroke-linejoin='round' d='M90 36L48 138l42-18 42 18z'/%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
 body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff}
 #map{width:100%;height:100%;z-index:1;background:#1a1a1a}
 .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
-#top{position:absolute;top:16px;left:16px;right:16px;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#top{position:absolute;top:max(16px,env(safe-area-inset-top));left:16px;right:16px;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 #srow{display:flex;gap:8px;width:100%;max-width:640px;pointer-events:auto}
 #din{flex:1;min-width:0;background:rgba(24,24,28,.95);border:1.5px solid #45454f;color:#fff;padding:13px 18px;border-radius:28px;font-size:16px;outline:none}
 .btn{background:#2563eb;color:#fff;border:none;border-radius:28px;padding:0 18px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
@@ -21,12 +26,12 @@ body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff}
 #rtime{font-size:20px;font-weight:800;color:#60a5fa}
 #rdist{font-size:14px;color:#cbd5e1}
 #cend{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
-#lui{position:absolute;bottom:26px;left:22px;z-index:1000;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+#lui{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:22px;z-index:1000;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 #recenter{background:rgba(24,24,28,.95);border:1.5px solid #45454f;color:#fff;border-radius:50%;width:52px;height:52px;font-size:22px;cursor:pointer}
 #spd{background:rgba(24,24,28,.95);border:2px solid #45454f;border-radius:22px;width:108px;height:108px;display:flex;flex-direction:column;justify-content:center;align-items:center}
 #sval{font-size:42px;font-weight:800;line-height:1}
 #sunit{font-size:13px;color:#a0a0ab;margin-top:4px;font-weight:600}
-#rbox{position:absolute;bottom:26px;right:22px;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#rbox{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));right:22px;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 #rmenu{display:none;flex-direction:column;gap:8px;background:rgba(24,24,28,.96);padding:12px;border-radius:22px;border:1.5px solid #45454f}
 .ritem{display:flex;align-items:center;gap:10px;background:#27272f;color:#fff;border:none;padding:13px 18px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;text-align:left}
 #rbtn{background:#ff6b00;color:#fff;border:none;border-radius:50%;width:82px;height:82px;font-size:15px;font-weight:700;box-shadow:0 8px 20px rgba(255,107,0,.5);cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center}
@@ -61,7 +66,7 @@ body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff}
 const u=s=>"https://"+s.split("|").join("."),lib=u("unpkg|com/leaflet@1|9|4/dist/");
 const c=document.createElement("link");c.rel="stylesheet";c.href=lib+"leaflet.css";document.head.appendChild(c);
 const s=document.createElement("script");s.src=lib+"leaflet.js";s.onload=init;document.head.appendChild(s);
-let map,car,rline,dmark,lat=-27.5715,lng=153.0615,ch=localStorage.getItem("tw_ch")||"",follow=true,aud=false,gotPos=false;
+let map,car,rline,dmark,lat=-27.5715,lng=153.0615,ch=localStorage.getItem("tw_ch")||"",follow=true,aud=false,gotPos=false,dest=null,rPts=[],lastReroute=0;
 const alerts=[],warned=new Set();
 const cams=[[-27.5718,153.0617,"Mains Rd Sunnybank"],[-27.5612,153.0631,"Mains & Kessels Rd"],[-27.5594,153.0802,"Logan & Klumpp Rd"],[-27.5758,153.0954,"M1 Eight Mile Plains"],[-27.5293,153.0487,"M1 Tarragindi"],[-27.4754,153.0357,"Main St Kangaroo Pt"],[-27.4728,153.0256,"Elizabeth St City"],[-27.4712,153.0294,"Margaret St City"],[-27.4695,153.0055,"Coronation Dr Milton"],[-27.4981,153.0336,"Ipswich Rd Gabba"],[-27.4177,153.0332,"Lutwyche Rd"],[-27.4042,153.0318,"Gympie Rd Kedron"],[-27.3621,153.0163,"Gympie Rd Aspley"],[-27.6111,153.045,"Beaudesert Rd"],[-27.6619,153.1755,"M1 Loganholme"]];
 function carHtml(d){return `<div id="carrow" style="width:36px;height:36px;transform:translate(-18px,-18px) rotate(${d}deg);transition:transform .3s"><svg viewBox="0 0 24 24" width="36" height="36"><path fill="#3b82f6" stroke="#fff" stroke-width="2" d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg></div>`}
@@ -71,7 +76,7 @@ map=L.map("map",{zoomControl:false}).setView([lat,lng],15);map.on("dragstart",()
 L.tileLayer(u("{s}|tile|openstreetmap|org/{z}/{x}/{y}|png"),{maxZoom:19}).addTo(map);
 car=L.marker([lat,lng],{icon:L.divIcon({html:carHtml(0),className:""})}).addTo(map);
 cams.forEach((x,i)=>addPin(x[0],x[1],"📸",x[2],"q"+i));
-if("geolocation"in navigator)navigator.geolocation.watchPosition(p=>{const nLat=p.coords.latitude,nLng=p.coords.longitude,spd=p.coords.speed?Math.round(3.6*p.coords.speed):0;document.getElementById("sval").innerText=spd;if(p.coords.accuracy>65)return;if(gotPos&&dist(lat,lng,nLat,nLng)<12&&spd<4)return;if(p.coords.heading!==null&&!isNaN(p.coords.heading)&&spd>=4){const el=document.getElementById("carrow");if(el)el.style.transform=`translate(-18px,-18px) rotate(${Math.round(p.coords.heading)}deg)`}gotPos=true;lat=nLat;lng=nLng;car.setLatLng([lat,lng]);if(follow&&!rline)map.panTo([lat,lng]);checkProx()},null,{enableHighAccuracy:true,maximumAge:3000});
+if("geolocation"in navigator)navigator.geolocation.watchPosition(p=>{const nLat=p.coords.latitude,nLng=p.coords.longitude,spd=p.coords.speed?Math.round(3.6*p.coords.speed):0;document.getElementById("sval").innerText=spd;if(p.coords.accuracy>65)return;if(gotPos&&dist(lat,lng,nLat,nLng)<12&&spd<4)return;if(p.coords.heading!==null&&!isNaN(p.coords.heading)&&spd>=4){const el=document.getElementById("carrow");if(el)el.style.transform=`translate(-18px,-18px) rotate(${Math.round(p.coords.heading)}deg)`}gotPos=true;lat=nLat;lng=nLng;car.setLatLng([lat,lng]);if(follow)map.panTo([lat,lng]);checkProx();checkOffRoute()},null,{enableHighAccuracy:true,maximumAge:3000});
 if(ch)startSync();
 }
 function toggleAudio(){aud=!aud;const b=document.getElementById("abtn");if(aud){b.classList.add("on");b.innerText="🔊 Audio";beep();say("Voice alerts on")}else{b.classList.remove("on");b.innerText="🔇 Audio"}}
@@ -79,15 +84,16 @@ function beep(){try{const x=new(window.AudioContext||window.webkitAudioContext)(
 function say(t){if(aud&&"speechSynthesis"in window){speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(t);m.lang="en-AU";speechSynthesis.speak(m)}}
 function dist(a1,b1,a2,b2){const R=6371e3,p1=a1*Math.PI/180,p2=a2*Math.PI/180,dp=(a2-a1)*Math.PI/180,dl=(b2-b1)*Math.PI/180,x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function checkProx(){let n=null;for(const a of alerts){const d=dist(lat,lng,a.lat,a.lng);if(d<=500){n={...a,d:Math.round(d)};break}}const bn=document.getElementById("abanner");if(n){bn.style.display="block";bn.innerText=`⚠️ ${n.label} (${n.d}m)`;if(!warned.has(n.id)){warned.add(n.id);beep();say(`Caution, ${n.label} in ${n.d} meters`)}}else bn.style.display="none"}
-async function searchDest(){const q=document.getElementById("din").value.trim();if(!q)return;const d=await(await fetch(u("nominatim|openstreetmap|org/search?format=json&countrycodes=au&q=")+encodeURIComponent(q))).json();if(d.length>0){const a=parseFloat(d[0].lat),b=parseFloat(d[0].lon),n=d[0].display_name.split(",")[0];drawRoute(a,b,n);pub({type:"route",lat:a,lng:b,name:n})}else alert("Not found")}
-async function drawRoute(a,b,n){const d=await(await fetch(u(`router|project-osrm|org/route/v1/driving/${lng},${lat};${b},${a}?overview=full&geometries=geojson`))).json();if(d.routes.length>0){const r=d.routes[0],pts=r.geometry.coordinates.map(x=>[x[1],x[0]]);if(rline)map.removeLayer(rline);if(dmark)map.removeLayer(dmark);rline=L.polyline(pts,{color:"#3b82f6",weight:7,opacity:.9}).addTo(map);dmark=L.marker([a,b]).addTo(map).bindPopup(`<b>${n}</b>`).openPopup();map.fitBounds(rline.getBounds(),{padding:[80,80]});document.getElementById("rtime").innerText=`${Math.round(r.duration/60)} min (${n})`;document.getElementById("rdist").innerText=`${(r.distance/1000).toFixed(1)} km remaining`;document.getElementById("rcard").style.display="flex"}}
-function clearRoute(){if(rline){map.removeLayer(rline);rline=null}if(dmark){map.removeLayer(dmark);dmark=null}document.getElementById("rcard").style.display="none";document.getElementById("din").value="";follow=true;map.setView([lat,lng],15)}
+function checkOffRoute(){if(!dest||rPts.length===0||Date.now()-lastReroute<10000)return;let minD=99999;for(let i=0;i<rPts.length;i+=2){const d=dist(lat,lng,rPts[i][0],rPts[i][1]);if(d<minD)minD=d}if(minD>65){lastReroute=Date.now();document.getElementById("rtime").innerText="Rerouting...";say("Rerouting");drawRoute(dest.lat,dest.lng,dest.name,true)}}
+async function searchDest(){const q=document.getElementById("din").value.trim();if(!q)return;const d=await(await fetch(u("nominatim|openstreetmap|org/search?format=json&countrycodes=au&q=")+encodeURIComponent(q))).json();if(d.length>0){const a=parseFloat(d[0].lat),b=parseFloat(d[0].lon),n=d[0].display_name.split(",")[0];drawRoute(a,b,n,false);pub({type:"route",lat:a,lng:b,name:n})}else alert("Not found")}
+async function drawRoute(a,b,n,isRe){dest={lat:a,lng:b,name:n};const d=await(await fetch(u(`router|project-osrm|org/route/v1/driving/${lng},${lat};${b},${a}?overview=full&geometries=geojson`))).json();if(d.routes.length>0){const r=d.routes[0];rPts=r.geometry.coordinates.map(x=>[x[1],x[0]]);if(rline)map.removeLayer(rline);if(dmark)map.removeLayer(dmark);rline=L.polyline(rPts,{color:"#3b82f6",weight:7,opacity:.9}).addTo(map);dmark=L.marker([a,b]).addTo(map).bindPopup(`<b>${n}</b>`);if(!isRe){dmark.openPopup();map.fitBounds(rline.getBounds(),{padding:[80,80]})}document.getElementById("rtime").innerText=`${Math.round(r.duration/60)} min (${n})`;document.getElementById("rdist").innerText=`${(r.distance/1000).toFixed(1)} km remaining`;document.getElementById("rcard").style.display="flex"}}
+function clearRoute(){dest=null;rPts=[];if(rline){map.removeLayer(rline);rline=null}if(dmark){map.removeLayer(dmark);dmark=null}document.getElementById("rcard").style.display="none";document.getElementById("din").value="";follow=true;map.setView([lat,lng],15)}
 function toggleMenu(){const m=document.getElementById("rmenu");m.style.display="flex"===m.style.display?"none":"flex"}
 function sendRep(e,l){toggleMenu();const id="r"+Date.now();addPin(lat,lng,e,l,id);pub({type:"alert",lat:lat,lng:lng,emoji:e,label:l,id:id})}
 function addPin(a,b,e,l,id){alerts.push({lat:a,lng:b,label:l,id:id||Math.random()});L.marker([a,b],{icon:L.divIcon({html:`<div style="font-size:28px;transform:translate(-8px,-15px)">${e}</div>`,className:""})}).addTo(map).bindPopup(`<b>${l}</b>`)}
 function setupSync(){const x=prompt("Enter sync code:",ch);if(x){ch=x.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");localStorage.setItem("tw_ch",ch);startSync();alert("Synced: "+ch)}}
 function pub(x){if(ch)fetch(u("ntfy|sh/twaze_")+ch,{method:"POST",body:JSON.stringify(x)})}
-function startSync(){const b=document.getElementById("sbtn");b.classList.add("on");b.innerText="📱 "+ch;new EventSource(u("ntfy|sh/twaze_")+ch+"/sse").onmessage=e=>{try{const w=JSON.parse(e.data);if(w.message){const m=JSON.parse(w.message);if("route"===m.type)drawRoute(m.lat,m.lng,m.name);if("alert"===m.type)addPin(m.lat,m.lng,m.emoji,m.label,m.id)}}catch(t){}}}
+function startSync(){const b=document.getElementById("sbtn");b.classList.add("on");b.innerText="📱 "+ch;new EventSource(u("ntfy|sh/twaze_")+ch+"/sse").onmessage=e=>{try{const w=JSON.parse(e.data);if(w.message){const m=JSON.parse(w.message);if("route"===m.type)drawRoute(m.lat,m.lng,m.name,false);if("alert"===m.type)addPin(m.lat,m.lng,m.emoji,m.label,m.id)}}catch(t){}}}
 </script>
 </body>
 </html>

@@ -9,27 +9,27 @@
 body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff}
 #map{width:100%;height:100%;z-index:1;background:#1a1a1a}
 .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
-#top{position:absolute;top:14px;left:14px;right:14px;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-#srow{display:flex;gap:6px;width:100%;max-width:580px;pointer-events:auto}
-#din{flex:1;min-width:0;background:rgba(24,24,28,.94);border:1.5px solid #3a3a42;color:#fff;padding:11px 16px;border-radius:26px;font-size:15px;outline:none}
-.btn{background:#2563eb;color:#fff;border:none;border-radius:26px;padding:0 15px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
-#sbtn,#abtn{background:rgba(34,34,40,.94);border:1.5px solid #3a3a42}
+#top{position:absolute;top:16px;left:16px;right:16px;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#srow{display:flex;gap:8px;width:100%;max-width:640px;pointer-events:auto}
+#din{flex:1;min-width:0;background:rgba(24,24,28,.95);border:1.5px solid #45454f;color:#fff;padding:13px 18px;border-radius:28px;font-size:16px;outline:none}
+.btn{background:#2563eb;color:#fff;border:none;border-radius:28px;padding:0 18px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+#sbtn,#abtn{background:rgba(34,34,40,.95);border:1.5px solid #45454f}
 #sbtn.on,#abtn.on{border-color:#00e676;color:#00e676}
 @media(max-width:480px){#top{left:8px;right:8px}#srow{gap:5px}#din{padding:10px 12px;font-size:13px}.btn{padding:0 10px;font-size:12px}}
-#abanner{display:none;background:rgba(220,38,38,.96);border:2px solid #fca5a5;padding:10px 20px;border-radius:20px;font-size:16px;font-weight:800}
-#rcard{display:none;background:rgba(20,24,34,.95);border:1.5px solid #3b82f6;padding:10px 18px;border-radius:20px;pointer-events:auto;align-items:center;gap:14px}
-#rtime{font-size:18px;font-weight:800;color:#60a5fa}
-#rdist{font-size:13px;color:#cbd5e1}
-#cend{background:#ef4444;color:#fff;border:none;border-radius:12px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
-#lui{position:absolute;bottom:24px;left:20px;z-index:1000;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-#recenter{background:rgba(24,24,28,.92);border:1.5px solid #3a3a42;color:#fff;border-radius:50%;width:48px;height:48px;font-size:20px;cursor:pointer}
-#spd{background:rgba(24,24,28,.92);border:2px solid #3a3a42;border-radius:20px;width:100px;height:100px;display:flex;flex-direction:column;justify-content:center;align-items:center}
-#sval{font-size:38px;font-weight:800;line-height:1}
-#sunit{font-size:12px;color:#a0a0ab;margin-top:4px;font-weight:600}
-#rbox{position:absolute;bottom:24px;right:20px;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-#rmenu{display:none;flex-direction:column;gap:8px;background:rgba(24,24,28,.95);padding:12px;border-radius:20px;border:1.5px solid #3a3a42}
-.ritem{display:flex;align-items:center;gap:10px;background:#27272f;color:#fff;border:none;padding:11px 16px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
-#rbtn{background:#ff6b00;color:#fff;border:none;border-radius:50%;width:76px;height:76px;font-size:14px;font-weight:700;box-shadow:0 8px 20px rgba(255,107,0,.5);cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#abanner{display:none;background:rgba(220,38,38,.96);border:2px solid #fca5a5;padding:12px 24px;border-radius:22px;font-size:18px;font-weight:800;box-shadow:0 6px 20px rgba(220,38,38,.6)}
+#rcard{display:none;background:rgba(20,24,34,.96);border:1.5px solid #3b82f6;padding:12px 20px;border-radius:22px;pointer-events:auto;align-items:center;gap:16px}
+#rtime{font-size:20px;font-weight:800;color:#60a5fa}
+#rdist{font-size:14px;color:#cbd5e1}
+#cend{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+#lui{position:absolute;bottom:26px;left:22px;z-index:1000;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+#recenter{background:rgba(24,24,28,.95);border:1.5px solid #45454f;color:#fff;border-radius:50%;width:52px;height:52px;font-size:22px;cursor:pointer}
+#spd{background:rgba(24,24,28,.95);border:2px solid #45454f;border-radius:22px;width:108px;height:108px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#sval{font-size:42px;font-weight:800;line-height:1}
+#sunit{font-size:13px;color:#a0a0ab;margin-top:4px;font-weight:600}
+#rbox{position:absolute;bottom:26px;right:22px;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#rmenu{display:none;flex-direction:column;gap:8px;background:rgba(24,24,28,.96);padding:12px;border-radius:22px;border:1.5px solid #45454f}
+.ritem{display:flex;align-items:center;gap:10px;background:#27272f;color:#fff;border:none;padding:13px 18px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;text-align:left}
+#rbtn{background:#ff6b00;color:#fff;border:none;border-radius:50%;width:82px;height:82px;font-size:15px;font-weight:700;box-shadow:0 8px 20px rgba(255,107,0,.5);cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center}
 </style>
 </head>
 <body>
@@ -61,20 +61,39 @@ body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff}
 const u=s=>"https://"+s.split("|").join("."),lib=u("unpkg|com/leaflet@1|9|4/dist/");
 const c=document.createElement("link");c.rel="stylesheet";c.href=lib+"leaflet.css";document.head.appendChild(c);
 const s=document.createElement("script");s.src=lib+"leaflet.js";s.onload=init;document.head.appendChild(s);
-let map,car,rline,dmark,lat=-27.4705,lng=153.026,ch=localStorage.getItem("tw_ch")||"",follow=true,aud=false,gotPos=false;
+let map,car,rline,dmark,lat=-27.5715,lng=153.0615,hdg=0,ch=localStorage.getItem("tw_ch")||"",follow=true,aud=false,gotPos=false;
 const alerts=[],warned=new Set();
-const cams=[[-27.4754,153.0357,"Speed Camera Main St"],[-27.5293,153.0487,"Speed Camera Pacific Mwy"],[-27.4177,153.0332,"Camera Lutwyche Rd"],[-27.4042,153.0318,"Camera Gympie Rd Kedron"],[-27.3621,153.0163,"Camera Gympie Rd Aspley"],[-27.5594,153.0802,"Camera Logan Rd"],[-27.6111,153.045,"Camera Beaudesert Rd"],[-27.6619,153.1755,"Speed Camera Loganholme"],[-27.9675,153.4139,"Speed Camera Southport"],[-27.4981,153.0336,"Camera Ipswich Rd"],[-27.4563,153.0345,"Camera Ann St Valley"],[-27.466,153.0125,"Camera Milton Rd"],[-27.5082,152.9765,"Camera Moggill Rd"]];
+const cams=[
+[-27.5718,153.0617,"Camera Mains Rd & McCullough St (Sunnybank)"],
+[-27.5612,153.0631,"Camera Mains Rd & Kessels Rd (MacGregor)"],
+[-27.5594,153.0802,"Camera Logan Rd & Klumpp Rd (Garden City)"],
+[-27.5758,153.0954,"Speed Camera Pacific Mwy (Eight Mile Plains)"],
+[-27.5293,153.0487,"Speed Camera Pacific Mwy (Tarragindi)"],
+[-27.4754,153.0357,"Speed Camera Main St (Kangaroo Point)"],
+[-27.4728,153.0256,"Camera Elizabeth St & George St (City)"],
+[-27.4712,153.0294,"Camera Margaret St & Alice St (City)"],
+[-27.4695,153.0055,"Camera Coronation Dr (Milton)"],
+[-27.4981,153.0336,"Camera Ipswich Rd (Woolloongabba)"],
+[-27.4177,153.0332,"Camera Lutwyche Rd (Lutwyche)"],
+[-27.4042,153.0318,"Camera Gympie Rd (Kedron)"],
+[-27.3621,153.0163,"Camera Gympie Rd (Aspley)"],
+[-27.6111,153.0450,"Camera Beaudesert Rd (Calamvale)"],
+[-27.6619,153.1755,"Speed Camera Pacific Mwy (Loganholme)"]
+];
+function carHtml(deg){return `<div id="carrow" style="width:36px;height:36px;transform:translate(-18px,-18px) rotate(${deg}deg);transition:transform .3s ease"><svg viewBox="0 0 24 24" width="36" height="36"><path fill="#3b82f6" stroke="#fff" stroke-width="2" d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg></div>`;}
 function init(){
+if("wakeLock"in navigator)navigator.wakeLock.request("screen").catch(()=>{});
 map=L.map("map",{zoomControl:false}).setView([lat,lng],15);
 map.on("dragstart",()=>follow=false);
 L.tileLayer(u("{s}|tile|openstreetmap|org/{z}/{x}/{y}|png"),{maxZoom:19}).addTo(map);
-car=L.marker([lat,lng],{icon:L.divIcon({html:'<div style="font-size:34px;transform:translate(-10px,-18px)">🚘</div>',className:""})}).addTo(map);
+car=L.marker([lat,lng],{icon:L.divIcon({html:carHtml(0),className:""})}).addTo(map);
 cams.forEach((x,i)=>addPin(x[0],x[1],"📸",x[2],"q"+i));
 if("geolocation"in navigator)navigator.geolocation.watchPosition(p=>{
 const nLat=p.coords.latitude,nLng=p.coords.longitude,spd=p.coords.speed?Math.round(3.6*p.coords.speed):0;
 document.getElementById("sval").innerText=spd;
 if(p.coords.accuracy>65)return;
 if(gotPos&&dist(lat,lng,nLat,nLng)<12&&spd<4)return;
+if(p.coords.heading!==null&&!isNaN(p.coords.heading)&&spd>=4){hdg=Math.round(p.coords.heading);const el=document.getElementById("carrow");if(el)el.style.transform=`translate(-18px,-18px) rotate(${hdg}deg)`;}
 gotPos=true;lat=nLat;lng=nLng;car.setLatLng([lat,lng]);
 if(follow&&!rline)map.panTo([lat,lng]);
 checkProx();
@@ -91,7 +110,7 @@ async function drawRoute(a,b,n){const d=await(await fetch(u(`router|project-osrm
 function clearRoute(){if(rline){map.removeLayer(rline);rline=null}if(dmark){map.removeLayer(dmark);dmark=null}document.getElementById("rcard").style.display="none";document.getElementById("din").value="";follow=true;map.setView([lat,lng],15)}
 function toggleMenu(){const m=document.getElementById("rmenu");m.style.display="flex"===m.style.display?"none":"flex"}
 function sendRep(e,l){toggleMenu();const id="r"+Date.now();addPin(lat,lng,e,l,id);pub({type:"alert",lat:lat,lng:lng,emoji:e,label:l,id:id})}
-function addPin(a,b,e,l,id){alerts.push({lat:a,lng:b,label:l,id:id||Math.random()});L.marker([a,b],{icon:L.divIcon({html:`<div style="font-size:28px;transform:translate(-8px,-15px)">${e}</div>`,className:""})}).addTo(map).bindPopup(`<b>${l}</b>`)}
+function addPin(a,b,e,l,id){alerts.push({lat:a,lng:b,label:l,id:id||Math.random()});L.marker([a,b],{icon:L.divIcon({html:<div style="font-size:28px;transform:translate(-8px,-15px)">${e}</div>,className:""})}).addTo(map).bindPopup(<b>${l}</b>)}
 function setupSync(){const x=prompt("Enter sync code:",ch);if(x){ch=x.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");localStorage.setItem("tw_ch",ch);startSync();alert("Synced: "+ch)}}
 function pub(x){if(ch)fetch(u("ntfy|sh/twaze_")+ch,{method:"POST",body:JSON.stringify(x)})}
 function startSync(){const b=document.getElementById("sbtn");b.classList.add("on");b.innerText="📱 "+ch;new EventSource(u("ntfy|sh/twaze_")+ch+"/sse").onmessage=e=>{try{const w=JSON.parse(e.data);if(w.message){const m=JSON.parse(w.message);if("route"===m.type)drawRoute(m.lat,m.lng,m.name);if("alert"===m.type)addPin(m.lat,m.lng,m.emoji,m.label,m.id)}}catch(t){}}}

@@ -1,163 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Tesla-Waze Pro</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-        body, html { width: 100%; height: 100%; background: #121212; overflow: hidden; color: white; }
-        #map { width: 100%; height: 100%; z-index: 1; background: #1a1a1a; }
-        .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
-        #top-panel { position: absolute; top: 18px; left: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
-        #search-row { display: flex; gap: 8px; width: 100%; max-width: 560px; pointer-events: auto; }
-        #dest-input { flex: 1; background: rgba(24,24,28,0.94); border: 1.5px solid #3a3a42; color: white; padding: 13px 18px; border-radius: 28px; font-size: 16px; outline: none; }
-        .top-btn { background: #2563eb; color: white; border: none; border-radius: 28px; padding: 0 20px; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-        #sync-btn { background: rgba(34,34,40,0.94); border: 1.5px solid #3a3a42; }
-        #sync-btn.connected { border-color: #00e676; color: #00e676; }
-        #route-card { display: none; background: rgba(20,24,34,0.95); border: 1.5px solid #3b82f6; padding: 12px 22px; border-radius: 22px; pointer-events: auto; align-items: center; gap: 18px; }
-        #route-time { font-size: 20px; font-weight: 800; color: #60a5fa; }
-        #route-dist { font-size: 14px; color: #cbd5e1; }
-        #clear-route { background: #ef4444; color: white; border: none; border-radius: 14px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
-        #speed-box { position: absolute; bottom: 28px; left: 28px; z-index: 1000; background: rgba(24,24,28,0.92); border: 2px solid #3a3a42; border-radius: 20px; width: 110px; height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-        #speed-val { font-size: 42px; font-weight: 800; line-height: 1; }
-        #speed-unit { font-size: 13px; color: #a0a0ab; margin-top: 4px; font-weight: 600; }
-        #report-container { position: absolute; bottom: 28px; right: 28px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-        #report-menu { display: none; flex-direction: column; gap: 8px; background: rgba(24,24,28,0.95); padding: 12px; border-radius: 22px; border: 1.5px solid #3a3a42; }
-        .rep-item { display: flex; align-items: center; gap: 10px; background: #27272f; color: white; border: none; padding: 12px 18px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; text-align: left; }
-        #report-btn { background: #ff6b00; color: white; border: none; border-radius: 50%; width: 82px; height: 82px; font-size: 15px; font-weight: bold; box-shadow: 0 8px 20px rgba(255,107,0,0.5); cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tesla-Waze Pro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff}
+#map{width:100%;height:100%;z-index:1;background:#1a1a1a}
+.leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
+#top{position:absolute;top:18px;left:20px;right:20px;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#srow{display:flex;gap:8px;width:100%;max-width:560px;pointer-events:auto}
+#din{flex:1;background:rgba(24,24,28,.94);border:1.5px solid #3a3a42;color:#fff;padding:13px 18px;border-radius:28px;font-size:16px;outline:none}
+.btn{background:#2563eb;color:#fff;border:none;border-radius:28px;padding:0 20px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#sbtn{background:rgba(34,34,40,.94);border:1.5px solid #3a3a42}
+#sbtn.on{border-color:#00e676;color:#00e676}
+#rcard{display:none;background:rgba(20,24,34,.95);border:1.5px solid #3b82f6;padding:12px 22px;border-radius:22px;pointer-events:auto;align-items:center;gap:18px}
+#rtime{font-size:20px;font-weight:800;color:#60a5fa}
+#rdist{font-size:14px;color:#cbd5e1}
+#cend{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+#spd{position:absolute;bottom:28px;left:28px;z-index:1000;background:rgba(24,24,28,.92);border:2px solid #3a3a42;border-radius:20px;width:110px;height:110px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#sval{font-size:42px;font-weight:800;line-height:1}
+#sunit{font-size:13px;color:#a0a0ab;margin-top:4px;font-weight:600}
+#rbox{position:absolute;bottom:28px;right:28px;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#rmenu{display:none;flex-direction:column;gap:8px;background:rgba(24,24,28,.95);padding:12px;border-radius:22px;border:1.5px solid #3a3a42}
+.ritem{display:flex;align-items:center;gap:10px;background:#27272f;color:#fff;border:none;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;text-align:left}
+#rbtn{background:#ff6b00;color:#fff;border:none;border-radius:50%;width:82px;height:82px;font-size:15px;font-weight:700;box-shadow:0 8px 20px rgba(255,107,0,.5);cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center}
+</style>
 </head>
 <body>
-    <div id="top-panel">
-        <div id="search-row">
-            <input type="text" id="dest-input" placeholder="Search destination (e.g. Sunnybank Plaza)" onkeypress="if(event.key==='Enter') searchDest()">
-            <button class="top-btn" onclick="searchDest()">Go</button>
-            <button class="top-btn" id="sync-btn" onclick="setupSync()">📱 Sync</button>
-        </div>
-        <div id="route-card">
-            <div><div id="route-time">0 min</div><div id="route-dist">0.0 km</div></div>
-            <button id="clear-route" onclick="clearRoute()">End</button>
-        </div>
-    </div>
-    <div id="map"></div>
-    <div id="speed-box"><div id="speed-val">0</div><div id="speed-unit">km/h</div></div>
-    <div id="report-container">
-        <div id="report-menu">
-            <button class="rep-item" onclick="sendReport('👮', 'Police')">👮 Police</button>
-            <button class="rep-item" onclick="sendReport('📷', 'Speed Camera')">📷 Speed Camera</button>
-            <button class="rep-item" onclick="sendReport('💥', 'Crash')">💥 Crash</button>
-            <button class="rep-item" onclick="sendReport('🚧', 'Hazard')">🚧 Hazard</button>
-        </div>
-        <button id="report-btn" onclick="toggleMenu()">⚠️<br>Report</button>
-    </div>
-    <script>
-        const u = (s) => "https://" + s.split("|").join(".");
-        const lib = u("unpkg|com/leaflet@1|9|4/dist/");
-        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = lib + "leaflet.css"; document.head.appendChild(css);
-        const sc = document.createElement("script"); sc.src = lib + "leaflet.js"; sc.onload = initApp; document.head.appendChild(sc);
-
-        let map, carMarker, routeLine, destMarker;
-        let lat = -27.4705, lng = 153.0260;
-        let ch = localStorage.getItem("tw_ch") || "";
-
-        function initApp() {
-            map = L.map('map', { zoomControl: false }).setView([lat, lng], 15);
-            L.tileLayer(u("{s}|tile|openstreetmap|org/{z}/{x}/{y}|png"), { maxZoom: 19 }).addTo(map);
-            const carIcon = L.divIcon({ html: '<div style="font-size:34px;transform:translate(-10px,-18px);">🚘</div>', className: '' });
-            carMarker = L.marker([lat, lng], { icon: carIcon }).addTo(map);
-            if ("geolocation" in navigator) {
-                navigator.geolocation.watchPosition((pos) => {
-                    lat = pos.coords.latitude; lng = pos.coords.longitude;
-                    document.getElementById('speed-val').innerText = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
-                    carMarker.setLatLng([lat, lng]);
-                    if (!routeLine) map.setView([lat, lng]);
-                }, null, { enableHighAccuracy: true });
-            }
-            if (ch) startSync();
-        }
-
-        async function searchDest() {
-            const q = document.getElementById('dest-input').value.trim();
-            if (!q) return;
-            const res = await fetch(u("nominatim|openstreetmap|org/search?format=json&countrycodes=au&q=") + encodeURIComponent(q));
-            const data = await res.json();
-            if (data.length > 0) {
-                const dLat = parseFloat(data[0].lat), dLng = parseFloat(data[0].lon), name = data[0].display_name.split(',')[0];
-                drawRoute(dLat, dLng, name);
-                pubSync({ type: 'route', lat: dLat, lng: dLng, name: name });
-            } else { alert("Destination not found."); }
-        }
-
-        async function drawRoute(dLat, dLng, name) {
-            const res = await fetch(u(`router|project-osrm|org/route/v1/driving/${lng},${lat};${dLng},${dLat}?overview=full&geometries=geojson`));
-            const data = await res.json();
-            if (data.routes.length > 0) {
-                const r = data.routes[0];
-                const coords = r.geometry.coordinates.map(c => [c[1], c[0]]);
-                if (routeLine) map.removeLayer(routeLine);
-                if (destMarker) map.removeLayer(destMarker);
-                routeLine = L.polyline(coords, { color: '#3b82f6', weight: 7, opacity: 0.9 }).addTo(map);
-                destMarker = L.marker([dLat, dLng]).addTo(map).bindPopup(`<b>${name}</b>`).openPopup();
-                map.fitBounds(routeLine.getBounds(), { padding: [80, 80] });
-                document.getElementById('route-time').innerText = `${Math.round(r.duration/60)} min (${name})`;
-                document.getElementById('route-dist').innerText = `${(r.distance/1000).toFixed(1)} km remaining`;
-                document.getElementById('route-card').style.display = 'flex';
-            }
-        }
-
-        function clearRoute() {
-            if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
-            if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
-            document.getElementById('route-card').style.display = 'none';
-            document.getElementById('dest-input').value = '';
-            map.setView([lat, lng], 15);
-        }
-
-        function toggleMenu() {
-            const m = document.getElementById('report-menu');
-            m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
-        }
-
-        function sendReport(emoji, label) {
-            toggleMenu();
-            addPin(lat, lng, emoji, label);
-            pubSync({ type: 'alert', lat: lat, lng: lng, emoji: emoji, label: label });
-        }
-
-        function addPin(pLat, pLng, emoji, label) {
-            const icon = L.divIcon({ html: `<div style="font-size:30px;transform:translate(-8px,-16px);">${emoji}</div>`, className: '' });
-            L.marker([pLat, pLng], { icon: icon }).addTo(map).bindPopup(`<b>${label}</b>`).openPopup();
-        }
-
-        function setupSync() {
-            const code = prompt("Enter secret sync code (e.g. mytesla99):", ch);
-            if (code) {
-                ch = code.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-                localStorage.setItem("tw_ch", ch);
-                startSync();
-                alert("Synced to: " + ch);
-            }
-        }
-
-        function pubSync(payload) {
-            if (!ch) return;
-            fetch(u("ntfy|sh/twaze_") + ch, { method: 'POST', body: JSON.stringify(payload) });
-        }
-
-        function startSync() {
-            const btn = document.getElementById('sync-btn');
-            btn.classList.add('connected');
-            btn.innerText = "📱 " + ch;
-            const es = new EventSource(u("ntfy|sh/twaze_") + ch + "/sse");
-            es.onmessage = (e) => {
-                try {
-                    const w = JSON.parse(e.data);
-                    if (w.message) {
-                        const m = JSON.parse(w.message);
-if (m.type === 'route') drawRoute(m.lat, m.lng, m.name);
-if (m.type === 'alert') addPin(m.lat, m.lng, m.emoji, m.label);
+<div id="top">
+<div id="srow">
+<input type="text" id="din" placeholder="Search destination (e.g. Sunnybank Plaza)" onkeypress="if(event.key==='Enter')searchDest()">
+<button class="btn" onclick="searchDest()">Go</button>
+<button class="btn" id="sbtn" onclick="setupSync()">📱 Sync</button>
+</div>
+<div id="rcard"><div><div id="rtime">0 min</div><div id="rdist">0.0 km</div></div><button id="cend" onclick="clearRoute()">End</button></div>
+</div>
+<div id="map"></div>
+<div id="spd"><div id="sval">0</div><div id="sunit">km/h</div></div>
+<div id="rbox">
+<div id="rmenu">
+<button class="ritem" onclick="sendRep('👮','Police')">👮 Police</button>
+<button class="ritem" onclick="sendRep('📷','Speed Camera')">📷 Speed Camera</button>
+<button class="ritem" onclick="sendRep('💥','Crash')">💥 Crash</button>
+<button class="ritem" onclick="sendRep('🚧','Hazard')">🚧 Hazard</button>
+</div>
+<button id="rbtn" onclick="toggleMenu()">⚠️<br>Report</button>
+</div>
+<script>
+const u=s=>"https://"+s.split("|").join("."),lib=u("unpkg|com/leaflet@1|9|4/dist/");
+const c=document.createElement("link");c.rel="stylesheet";c.href=lib+"leaflet.css";document.head.appendChild(c);
+const s=document.createElement("script");s.src=lib+"leaflet.js";s.onload=init;document.head.appendChild(s);
+let map,car,rline,dmark,lat=-27.4705,lng=153.026,ch=localStorage.getItem("tw_ch")||"";
+function init(){
+map=L.map("map",{zoomControl:false}).setView([lat,lng],15);
+L.tileLayer(u("{s}|tile|openstreetmap|org/{z}/{x}/{y}|png"),{maxZoom:19}).addTo(map);
+car=L.marker([lat,lng],{icon:L.divIcon({html:'<div style="font-size:34px;transform:translate(-10px,-18px)">🚘</div>',className:""})}).addTo(map);
+if("geolocation"in navigator)navigator.geolocation.watchPosition(p=>{lat=p.coords.latitude;lng=p.coords.longitude;document.getElementById("sval").innerText=p.coords.speed?Math.round(3.6*p.coords.speed):0;car.setLatLng([lat,lng]);if(!rline)map.setView([lat,lng])},null,{enableHighAccuracy:true});
+if(ch)startSync();
 }
-} catch (err) {}
-};
+async function searchDest(){
+const q=document.getElementById("din").value.trim();if(!q)return;
+const d=await(await fetch(u("nominatim|openstreetmap|org/search?format=json&countrycodes=au&q=")+encodeURIComponent(q))).json();
+if(d.length>0){const a=parseFloat(d[0].lat),b=parseFloat(d[0].lon),n=d[0].display_name.split(",")[0];drawRoute(a,b,n);pub({type:"route",lat:a,lng:b,name:n})}else alert("Not found.");
 }
+async function drawRoute(a,b,n){
+const d=await(await fetch(u(`router|project-osrm|org/route/v1/driving/${lng},${lat};${b},${a}?overview=full&geometries=geojson`))).json();
+if(d.routes.length>0){const r=d.routes[0],pts=r.geometry.coordinates.map(x=>[x[1],x[0]]);if(rline)map.removeLayer(rline);if(dmark)map.removeLayer(dmark);rline=L.polyline(pts,{color:"#3b82f6",weight:7,opacity:.9}).addTo(map);dmark=L.marker([a,b]).addTo(map).bindPopup(`<b>${n}</b>`).openPopup();map.fitBounds(rline.getBounds(),{padding:[80,80]});document.getElementById("rtime").innerText=`${Math.round(r.duration/60)} min (${n})`;document.getElementById("rdist").innerText=`${(r.distance/1000).toFixed(1)} km remaining`;document.getElementById("rcard").style.display="flex"}
+}
+function clearRoute(){if(rline){map.removeLayer(rline);rline=null}if(dmark){map.removeLayer(dmark);dmark=null}document.getElementById("rcard").style.display="none";document.getElementById("din").value="";map.setView([lat,lng],15)}
+function toggleMenu(){const m=document.getElementById("rmenu");m.style.display="flex"===m.style.display?"none":"flex"}
+function sendRep(e,l){toggleMenu();addPin(lat,lng,e,l);pub({type:"alert",lat:lat,lng:lng,emoji:e,label:l})}
+function addPin(a,b,e,l){L.marker([a,b],{icon:L.divIcon({html:`<div style="font-size:30px;transform:translate(-8px,-16px)">${e}</div>`,className:""})}).addTo(map).bindPopup(`<b>${l}</b>`).openPopup()}
+function setupSync(){const x=prompt("Enter sync code (e.g. mytesla99):",ch);if(x){ch=x.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");localStorage.setItem("tw_ch",ch);startSync();alert("Synced: "+ch)}}
+function pub(x){if(ch)fetch(u("ntfy|sh/twaze_")+ch,{method:"POST",body:JSON.stringify(x)})}
+function startSync(){const b=document.getElementById("sbtn");b.classList.add("on");b.innerText="📱 "+ch;new EventSource(u("ntfy|sh/twaze_")+ch+"/sse").onmessage=e=>{try{const w=JSON.parse(e.data);if(w.message){const m=JSON.parse(w.message);if("route"===m.type)drawRoute(m.lat,m.lng,m.name);if("alert"===m.type)addPin(m.lat,m.lng,m.emoji,m.label)}}catch(t){}}}
+</script>
+</body>
+</html>

@@ -10,32 +10,32 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2318181c'/%3E%3Cpath fill='%230a84ff' stroke='%23ffffff' stroke-width='6' d='M90 36L48 138l42-18 42 18z'/%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-html,body{position:fixed;inset:0;width:100%;height:100%;background:#13161d;overflow:hidden;overscroll-behavior:none;color:#fff;display:flex}
+html,body{position:fixed;inset:0;width:100%;height:100%;background:#1e2430;overflow:hidden;overscroll-behavior:none;color:#fff;display:flex}
 @keyframes overflash{0%,100%{color:#ff453a}50%{color:#ff9f9a}}
 .over-num{animation:overflash .65s infinite}
 .over-box{border-color:#ff453a !important}
 .slimit{width:54px;height:54px;border-radius:50%;background:#fff;border:5px solid #ff3b30;color:#111;font-size:20px;font-weight:900;display:flex;justify-content:center;align-items:center;cursor:pointer;flex-shrink:0}
-#dash{display:none;width:210px;height:100%;background:#13161d;border-right:1.5px solid #262b36;flex-direction:column;justify-content:space-between;align-items:center;padding:16px 14px 16px max(18px,env(safe-area-inset-left));z-index:1100;flex-shrink:0}
+#dash{display:none;width:210px;height:100%;background:#161920;border-right:1.5px solid #2c3342;flex-direction:column;justify-content:space-between;align-items:center;padding:16px 14px 16px max(18px,env(safe-area-inset-left));z-index:1100;flex-shrink:0}
 #dclock{font-size:17px;font-weight:700;color:#98a2b3}
-#dgears{display:flex;gap:14px;font-size:22px;font-weight:800;color:#475467;cursor:pointer;background:#1c212b;padding:6px 16px;border-radius:14px}
+#dgears{display:flex;gap:14px;font-size:22px;font-weight:800;color:#475467;cursor:pointer;background:#1f2533;padding:6px 16px;border-radius:14px}
 #dgears span.act{color:#fff;text-shadow:0 0 12px #0a84ff}
 #dval{font-size:76px;font-weight:800;line-height:.95}
 #dunit{font-size:14px;font-weight:700;color:#98a2b3;margin-top:4px;text-align:center}
 #d-bot{display:flex;align-items:center;gap:10px}
 #dsub{font-size:11px;color:#0a84ff;font-weight:700}
 @media(orientation:landscape) and (max-height:520px){#dash{display:flex}#spd-row{display:none}}
-#main-wrap{position:relative;flex:1;height:100%;overflow:hidden;perspective:900px;background:#13161d}
-#map{width:100%;height:100%;z-index:1;background:#13161d;transition:transform .45s ease}
+#main-wrap{position:relative;flex:1;height:100%;overflow:hidden;perspective:900px;background:#1e2430}
+#map{width:100%;height:100%;z-index:1;background:#1e2430;transition:transform .45s ease}
 body.mode-3d #map{transform:rotateX(26deg) scale(1.22);transform-origin:50% 72%}
 .maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none !important}
 #top{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:max(12px,env(safe-area-inset-right));z-index:1000;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
 #srow{display:flex;gap:6px;width:100%;max-width:680px;pointer-events:auto}
-#din{flex:1;min-width:0;background:rgba(24,28,38,.92);border:1px solid rgba(255,255,255,.14);color:#fff;padding:11px 14px;border-radius:26px;font-size:15px;outline:none}
+#din{flex:1;min-width:0;background:rgba(24,29,40,.92);border:1px solid rgba(255,255,255,.16);color:#fff;padding:11px 14px;border-radius:26px;font-size:15px;outline:none}
 .btn{background:#0a84ff;color:#fff;border:none;border-radius:26px;padding:0 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
-#sbtn,#abtn,#wbtn,#vbtn{background:rgba(24,28,38,.92);border:1px solid rgba(255,255,255,.14)}
+#sbtn,#abtn,#wbtn,#vbtn{background:rgba(24,29,40,.92);border:1px solid rgba(255,255,255,.16)}
 #sbtn.on,#abtn.on,#wbtn.on,#vbtn.on{border-color:#30d158;color:#30d158}
 #favrow{display:flex;gap:7px;width:100%;max-width:680px;pointer-events:auto;overflow-x:auto}
-.fchip{background:rgba(24,28,38,.9);border:1px solid rgba(255,255,255,.12);color:#f2f4f7;padding:6px 13px;border-radius:18px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.fchip{background:rgba(24,29,40,.9);border:1px solid rgba(255,255,255,.14);color:#f2f4f7;padding:6px 13px;border-radius:18px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 @media(max-width:480px){#top{left:8px;right:8px}#srow{gap:4px}#din{padding:9px 10px;font-size:13px}.btn{padding:0 8px;font-size:11px}.fchip{padding:5px 10px;font-size:12px}}
 #abanner{display:none;background:rgba(255,59,48,.96);border:1.5px solid #ffd1ce;padding:10px 20px;border-radius:20px;font-size:16px;font-weight:800;box-shadow:0 8px 20px rgba(255,59,48,.5)}
 #tbt-wrap{display:none;width:100%;max-width:520px;flex-direction:column;pointer-events:auto;box-shadow:0 10px 28px rgba(0,0,0,.65);border-radius:22px;overflow:hidden;border:1.5px solid #0a84ff}
@@ -50,16 +50,16 @@ body.mode-3d #map{transform:rotateX(26deg) scale(1.22);transform-origin:50% 72%}
 #rdist{font-size:12px;color:#cbd5e1}
 #cend{background:#ff3b30;color:#fff;border:none;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
 #lui{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:16px;z-index:1000;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.cbtn{background:rgba(24,28,38,.92);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:50%;width:48px;height:48px;font-size:17px;font-weight:800;cursor:pointer}
+.cbtn{background:rgba(24,29,40,.92);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:50%;width:48px;height:48px;font-size:17px;font-weight:800;cursor:pointer}
 #spd-row{display:flex;align-items:flex-end;gap:10px}
-#spd{background:rgba(24,28,38,.92);border:1.5px solid rgba(255,255,255,.16);border-radius:22px;width:100px;height:100px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#spd{background:rgba(24,29,40,.92);border:1.5px solid rgba(255,255,255,.16);border-radius:22px;width:100px;height:100px;display:flex;flex-direction:column;justify-content:center;align-items:center}
 #sval{font-size:38px;font-weight:800;line-height:1}
 #sunit{font-size:12px;color:#98a2b3;margin-top:4px;font-weight:600}
 #lim-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
-#lim-tag{font-size:10px;font-weight:800;color:#0a84ff;background:rgba(24,28,38,.9);padding:2px 6px;border-radius:8px}
+#lim-tag{font-size:10px;font-weight:800;color:#0a84ff;background:rgba(24,29,40,.9);padding:2px 6px;border-radius:8px}
 #rbox{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-#rmenu{display:none;flex-direction:column;gap:8px;background:rgba(24,28,38,.96);padding:12px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
-.ritem{display:flex;align-items:center;gap:10px;background:#222734;color:#fff;border:none;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+#rmenu{display:none;flex-direction:column;gap:8px;background:rgba(24,29,40,.96);padding:12px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
+.ritem{display:flex;align-items:center;gap:10px;background:#242a38;color:#fff;border:none;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
 #rbtn{background:#ff9500;color:#fff;border:none;border-radius:50%;width:76px;height:76px;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .navpop{background:#0a84ff;color:#fff;border:none;padding:7px 12px;border-radius:10px;font-weight:700;margin-top:6px;cursor:pointer;width:100%;display:block}
 .favpop{background:#334155;color:#fff;border:none;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:700;margin-top:5px;cursor:pointer;flex:1}
@@ -125,7 +125,7 @@ const chargers=[[-27.4718,153.0285,"Tesla Supercharger Brisbane City"],[-27.4402
 function toggle3D(){is3D=!is3D;document.body.classList.toggle("mode-3d",is3D);const b=document.getElementById("vbtn");b.classList.toggle("on",is3D);b.innerText=is3D?"2D":"3D";setTimeout(()=>map&&map.invalidateSize(),300)}
 async function reqWake(){if(!wantWake||!("wakeLock"in navigator))return;try{wakeLock=await navigator.wakeLock.request("screen");document.getElementById("wbtn").classList.add("on");document.getElementById("wbtn").innerText="☀️ Awake";wakeLock.addEventListener("release",()=>{document.getElementById("wbtn").classList.remove("on");document.getElementById("wbtn").innerText="🌙 Sleep"});}catch(e){}}
 function toggleWake(){wantWake=!wantWake;if(wantWake)reqWake();else if(wakeLock){wakeLock.release();wakeLock=null;}}
-function carHtml(d){return '<div id="carrow" style="width:40px;height:40px;transform:translate(-20px,-20px) rotate('+d+'deg);transition:transform .3s"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="12" r="10" fill="rgba(10,132,255,0.25)"/><path fill="#0a84ff" stroke="#fff" stroke-width="2" d="M12 3L5.5 19.5l6.5-3.2 6.5 3.2z"/></svg></'+'div>'}
+function carHtml(d){return '<div id="carrow" style="width:40px;height:40px;transform:translate(-20px,-20px) rotate('+d+'deg);transition:transform .3s"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="12" r="10" fill="rgba(10,132,255,0.28)"/><path fill="#0a84ff" stroke="#fff" stroke-width="2" d="M12 3L5.5 19.5l6.5-3.2 6.5 3.2z"/></svg></'+'div>'}
 function setGear(g){gear=g;["P","R","D"].forEach(x=>document.getElementById("g-"+x).classList.toggle("act",x===g))}
 function cycleGear(){const o=["P","R","D"];setGear(o[(o.indexOf(gear)+1)%3])}
 function updateClock(){document.getElementById("dclock").innerText=new Date().toTimeString().slice(0,5)}
@@ -137,7 +137,7 @@ async function fetchAutoLimit(a,b){if(Date.now()-lastLimCheck<15000&&dist(a,b,la
 function dropPin(pLat,pLng){if(pinMark)map.removeLayer(pinMark);pinMark=L.marker([pLat,pLng],{icon:L.divIcon({html:'<div style="font-size:34px;transform:translate(-12px,-30px)">📍</'+'div>',className:""})}).addTo(map);pinMark.bindPopup('<b>Pinned Location</'+'b><button class="navpop" onclick="goPin('+pLat+','+pLng+')">Navigate Here</'+'button><div style="display:flex;gap:4px"><button class="favpop" onclick="savePinFav(\'home\','+pLat+','+pLng+')">🏠 Set Home</'+'button><button class="favpop" onclick="savePinFav(\'work\','+pLat+','+pLng+')">🏢 Set Work</'+'button></'+'div>').openPopup()}
 function goPin(a,b){if(pinMark){map.removeLayer(pinMark);pinMark=null;}drawRoute(a,b,"Pinned Location",false);pub({type:"route",lat:a,lng:b,name:"Pinned Location"})}
 function savePinFav(k,a,b){localStorage.setItem("tw_fav_"+k,JSON.stringify({lat:a,lng:b,name:k==="home"?"Home":"Work"}));alert(k.toUpperCase()+" saved!")}
-async function loadNatureMap(){try{const st=await(await fetch(u("tiles|openfreemap|org/styles/dark"))).json();st.layers=st.layers.filter(l=>{const id=l.id.toLowerCase();if(id.includes("poi")||id.includes("building")||id.includes("housenumber"))return false;if(l.type==="fill"){if(id.includes("water"))l.paint["fill-color"]="#113863";else if(id.includes("park")||id.includes("wood")||id.includes("forest")||id.includes("grass")||id.includes("green")||id.includes("landcover"))l.paint["fill-color"]="#163b2a";else if(id==="background")l.paint["fill-color"]="#151921";}else if(l.type==="background")l.paint["background-color"]="#151921";return true;});L.maplibreGL({style:st}).addTo(map);}catch(e){L.tileLayer(u("server|arcgisonline|com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"),{maxZoom:19,maxNativeZoom:16}).addTo(map);}}
+async function loadNatureMap(){try{const st=await(await fetch(u("tiles|openfreemap|org/styles/dark"))).json();st.layers=st.layers.filter(l=>{const id=l.id.toLowerCase();if(id.includes("poi")||id.includes("building")||id.includes("housenumber"))return false;if(l.type==="fill"&&l.paint){if(id.includes("water"))l.paint["fill-color"]="#1d5fa3";else if(id.includes("park")||id.includes("wood")||id.includes("forest")||id.includes("grass")||id.includes("green")||id.includes("landcover"))l.paint["fill-color"]="#1f5c41";else if(id==="background")l.paint["fill-color"]="#222834";}else if(l.type==="background"&&l.paint)l.paint["background-color"]="#222834";else if(l.type==="line"&&l.paint){if(id.includes("motorway")||id.includes("trunk"))l.paint["line-color"]="#e88a3c";else if(id.includes("primary")||id.includes("secondary")||id.includes("tertiary"))l.paint["line-color"]="#6b7891";else if(id.includes("road")||id.includes("street")||id.includes("minor")||id.includes("service"))l.paint["line-color"]="#485266";else if(id.includes("water"))l.paint["line-color"]="#256bb5";}else if(l.type==="symbol"&&l.paint){l.paint["text-color"]="#dbe4f0";l.paint["text-halo-color"]="#161b24";}return true;});L.maplibreGL({style:st}).addTo(map);}catch(e){L.tileLayer(u("server|arcgisonline|com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"),{maxZoom:19,maxNativeZoom:16}).addTo(map);}}
 function init(){setInterval(updateClock,1000);updateClock();updateLimitUI();reqWake();document.addEventListener("touchstart",()=>{if(wantWake&&!wakeLock)reqWake()},{passive:true});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&wantWake)reqWake()});window.addEventListener("resize",()=>setTimeout(()=>map&&map.invalidateSize(),220));map=L.map("map",{zoomControl:false}).setView([lat,lng],15);map.on("dragstart",()=>follow=false);map.on("contextmenu",e=>dropPin(e.latlng.lat,e.latlng.lng));loadNatureMap();car=L.marker([lat,lng],{icon:L.divIcon({html:carHtml(0),className:""})}).addTo(map);cams.forEach((x,i)=>addPin(x[0],x[1],"📸",x[2],"q"+i));chargers.forEach(x=>{const m=L.marker([x[0],x[1]],{icon:L.divIcon({html:'<div style="font-size:24px;transform:translate(-8px,-12px)">⚡</'+'div>',className:""})}).addTo(map);m.bindPopup('<b>'+x[2]+'</'+'b><button class="navpop" onclick="drawRoute('+x[0]+','+x[1]+',\''+x[2]+'\',false)">Navigate Here</'+'button>')});updateRecChip();if("geolocation"in navigator)navigator.geolocation.watchPosition(p=>{const nLat=p.coords.latitude,nLng=p.coords.longitude,spd=p.coords.speed?Math.round(3.6*p.coords.speed):0;curSpd=spd;document.getElementById("sval").innerText=spd;document.getElementById("dval").innerText=spd;checkOverSpeed();if(spd>=5){stopTimer=0;const h=p.coords.heading;if(h!==null&&!isNaN(h)&&lastHdg!==null&&Math.abs(h-lastHdg)>155&&spd<18)setGear("R");else if(gear==="P"||spd>=18)setGear("D");if(h!==null&&!isNaN(h))lastHdg=h;}else{if(!stopTimer)stopTimer=Date.now();if(Date.now()-stopTimer>180000)setGear("P");}if(p.coords.accuracy>65)return;if(gotPos&&dist(lat,lng,nLat,nLng)<12&&spd<4)return;if(p.coords.heading!==null&&!isNaN(p.coords.heading)&&spd>=4){const el=document.getElementById("carrow");if(el)el.style.transform='translate(-20px,-20px) rotate('+Math.round(p.coords.heading)+'deg)'}gotPos=true;lat=nLat;lng=nLng;car.setLatLng([lat,lng]);if(follow)map.panTo([lat,lng]);checkProx();checkOffRoute();updateTBT();fetchAutoLimit(lat,lng)},null,{enableHighAccuracy:true,maximumAge:3000});startPublicComm();if(ch)startSync()}
 function toggleAudio(){aud=!aud;const b=document.getElementById("abtn");if(aud){b.classList.add("on");b.innerText="🔊 Audio";beep();say("Voice alerts on")}else{b.classList.remove("on");b.innerText="🔇 Audio"}}
 function beep(){try{const x=new(window.AudioContext||window.webkitAudioContext)(),o=x.createOscillator(),g=x.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(x.destination);o.start();setTimeout(()=>o.stop(),250)}catch(e){}}

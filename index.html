@@ -26,13 +26,24 @@
   .limit-sign { width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 7px solid #e11d48; color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
   .limit-sub { font-size: 9px; font-weight: 700; color: #e11d48; margin-top: -3px; }
 
-  .cam-alert { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(225, 29, 72, 0.95); padding: 10px 20px; border-radius: 30px; font-weight: 700; font-size: 15px; z-index: 1001; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.6); white-space: nowrap; }
-  .recenter-btn { position: absolute; bottom: 16px; right: 16px; background: rgba(18, 23, 34, 0.9); border: 1px solid #2e3852; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; z-index: 1001; cursor: pointer; }
+  .cam-alert { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); background: rgba(225, 29, 72, 0.95); padding: 10px 20px; border-radius: 30px; font-weight: 700; font-size: 14px; z-index: 1002; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.6); white-space: nowrap; }
+  
+  .top-bar { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 8px; z-index: 1001; }
+  .search-input { flex: 1; background: rgba(18, 23, 34, 0.92); border: 1px solid #2e3852; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 14px; outline: none; user-select: text; -webkit-user-select: text; }
+  .search-input::placeholder { color: #7c89a3; }
+  .nav-btn { background: #2563eb; border: none; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .clear-btn { background: #334155; display: none; }
+
+  #route-info { position: absolute; bottom: 64px; left: 14px; background: rgba(18, 23, 34, 0.94); border: 1px solid #38bdf8; padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; color: #38bdf8; z-index: 1001; display: none; }
+
+  .btn-group { position: absolute; bottom: 16px; right: 16px; display: flex; gap: 8px; z-index: 1001; }
+  .map-btn { background: rgba(18, 23, 34, 0.92); border: 1px solid #2e3852; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .map-btn.active { border-color: #38bdf8; color: #38bdf8; }
 
   @media (orientation: landscape) {
     #app { flex-direction: row; }
-    #hud { width: 230px; height: 100%; flex-direction: column; border-top: none; border-left: 1px solid #232b3e; justify-content: center; gap: 24px; }
-    #speed-val { font-size: 76px; }
+    #hud { width: 220px; height: 100%; flex-direction: column; border-top: none; border-left: 1px solid #232b3e; justify-content: center; gap: 22px; }
+    #speed-val { font-size: 74px; }
   }
 </style>
 </head>
@@ -40,8 +51,17 @@
 <div id="app">
   <div id="map-wrap">
     <div id="map"></div>
-    <div id="cam-alert" class="cam-alert">📷 전방 단속 카메라 주의 (<span id="cam-dist">0</span>m)</div>
-    <button class="recenter-btn" id="recenterBtn">내 위치</button>
+    <div class="top-bar">
+      <input type="text" id="destInput" class="search-input" placeholder="목적지 검색 (예: Garden City, Airport)">
+      <button class="nav-btn" id="searchBtn">길찾기</button>
+      <button class="nav-btn clear-btn" id="clearRouteBtn">종료</button>
+    </div>
+    <div id="cam-alert" class="cam-alert">📷 <span id="cam-name">단속 카메라</span> (<span id="cam-dist">0</span>m)</div>
+    <div id="route-info"></div>
+    <div class="btn-group">
+      <button class="map-btn" id="soundBtn">🔕 소리 켜기</button>
+      <button class="map-btn" id="recenterBtn">내 위치</button>
+    </div>
   </div>
   <div id="hud">
     <div class="speed-box">
@@ -69,9 +89,47 @@ jsEl.src = cdnBase + "leaflet.js";
 jsEl.onload = initApp;
 document.head.appendChild(jsEl);
 
+let audioCtx = null;
+let soundEnabled = false;
+
+function playBeep() {
+  try {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const tones = new Array(880, 1174.66);
+    tones.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+      gain.gain.setValueAtTime(0.35, now + idx * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.16);
+      osc.stop(now + idx * 0.16 + 0.15);
+    });
+  } catch (e) {}
+}
+
+function enableSound(testPlay) {
+  soundEnabled = true;
+  const btn = document.getElementById("soundBtn");
+  btn.innerText = "🔔 소리 켜짐";
+  btn.classList.add("active");
+  if (testPlay) playBeep();
+}
+
+document.getElementById("soundBtn").onclick = () => enableSound(true);
+document.body.addEventListener("touchstart", () => { if (!soundEnabled) enableSound(false); }, { once: true });
+document.body.addEventListener("click", () => { if (!soundEnabled) enableSound(false); }, { once: true });
 function initApp() {
-  const startLat = -27.5715, startLng = 153.0615;
-  const map = L.map("map", { zoomControl: false }).setView(new Array(startLat, startLng), 16);
+  let curLat = -27.5715, curLng = 153.0615;
+  const map = L.map("map", { zoomControl: false }).setView(new Array(curLat, curLng), 15);
   const tileUrl = proto + "{s}.tile.openstreetmap.org" + "/{z}/{x}/{y}.png";
   L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
 
@@ -81,23 +139,95 @@ function initApp() {
     iconSize: new Array(28, 28),
     iconAnchor: new Array(14, 14)
   });
-  const carMarker = L.marker(new Array(startLat, startLng), { icon: carIcon }).addTo(map);
+  const carMarker = L.marker(new Array(curLat, curLng), { icon: carIcon }).addTo(map);
 
   let autoFollow = true, currentLimit = 60, lastQueryPos = null;
+  let routeLine = null, destMarker = null, destCoords = null;
+
   const cameras = new Array(
-    { name: "Mains Rd & McCullough St", lat: -27.5724, lng: 153.0628 },
-    { name: "Logan Rd & Kessels Rd", lat: -27.5612, lng: 153.0815 },
-    { name: "Pacific Mwy Eight Mile Plains", lat: -27.5810, lng: 153.0950 },
-    { name: "Ipswich Rd Annerley", lat: -27.5110, lng: 153.0320 }
+    { name: "Mains Rd & McCullough St (Sunnybank)", lat: -27.5724, lng: 153.0628, lastAlert: 0 },
+    { name: "Kessels Rd & Riawena Rd (Coopers Plains)", lat: -27.5608, lng: 153.0452, lastAlert: 0 },
+    { name: "Logan Rd & Kessels Rd (Garden City)", lat: -27.5612, lng: 153.0815, lastAlert: 0 },
+    { name: "Beenleigh Rd & Pinelands Rd (Sunnybank Hills)", lat: -27.5965, lng: 153.0582, lastAlert: 0 },
+    { name: "Beaudesert Rd & Compton Rd (Calamvale)", lat: -27.6185, lng: 153.0385, lastAlert: 0 },
+    { name: "Pacific Mwy Eight Mile Plains", lat: -27.5810, lng: 153.0950, lastAlert: 0 },
+    { name: "Pacific Mwy Underwood / Rochedale", lat: -27.6035, lng: 153.1120, lastAlert: 0 },
+    { name: "Pacific Mwy Springwood", lat: -27.6245, lng: 153.1285, lastAlert: 0 },
+    { name: "Gateway Mwy & Mount Gravatt Capalaba Rd", lat: -27.5540, lng: 153.1045, lastAlert: 0 },
+    { name: "Ipswich Rd & Annerley Rd (Annerley)", lat: -27.5110, lng: 153.0320, lastAlert: 0 },
+    { name: "Ipswich Rd & Stanley St (Woolloongabba)", lat: -27.4882, lng: 153.0345, lastAlert: 0 },
+    { name: "Pacific Mwy Captain Cook Bridge", lat: -27.4815, lng: 153.0280, lastAlert: 0 },
+    { name: "Story Bridge (Kangaroo Point)", lat: -27.4638, lng: 153.0358, lastAlert: 0 },
+    { name: "Ann St & Wickham St (Fortitude Valley)", lat: -27.4565, lng: 153.0342, lastAlert: 0 },
+    { name: "Coronation Dr (Milton)", lat: -27.4712, lng: 153.0045, lastAlert: 0 },
+    { name: "Lutwyche Rd & Kedron Park Rd", lat: -27.4125, lng: 153.0338, lastAlert: 0 },
+    { name: "Gympie Rd (Chermside)", lat: -27.3855, lng: 153.0312, lastAlert: 0 },
+    { name: "Clem7 Tunnel South Portal", lat: -27.4910, lng: 153.0365, lastAlert: 0 },
+    { name: "Airport Link Tunnel (Clayfield)", lat: -27.4165, lng: 153.0585, lastAlert: 0 },
+    { name: "Logan Mwy (Drewvale / Parkinson)", lat: -27.6485, lng: 153.0520, lastAlert: 0 }
   );
+
   cameras.forEach(c => {
-    L.circleMarker(new Array(c.lat, c.lng), { radius: 7, color: "#f43f5e", fillOpacity: 0.8 }).addTo(map);
+    L.circleMarker(new Array(c.lat, c.lng), { radius: 7, color: "#f43f5e", fillColor: "#f43f5e", fillOpacity: 0.85 }).addTo(map);
   });
 
   map.on("dragstart", () => { autoFollow = false; });
   document.getElementById("recenterBtn").onclick = () => {
     autoFollow = true;
     map.setView(carMarker.getLatLng(), 16);
+  };
+  async function drawRoute(dLat, dLng, label) {
+    try {
+      const osrmUrl = proto + "router.project-osrm.org" + "/route/v1/driving/" + curLng + "," + curLat + ";" + dLng + "," + dLat + "?overview=full&geometries=geojson";
+      const res = await fetch(osrmUrl);
+      const data = await res.json();
+      if (data.routes && data.routes.length > 0) {
+        const route = data.routes[0];
+        const coords = route.geometry.coordinates.map(pt => new Array(pt[1], pt[0]));
+        if (routeLine) map.removeLayer(routeLine);
+        if (destMarker) map.removeLayer(destMarker);
+
+        routeLine = L.polyline(coords, { color: "#38bdf8", weight: 6, opacity: 0.9 }).addTo(map);
+        destMarker = L.marker(new Array(dLat, dLng)).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: new Array(40, 40) });
+        autoFollow = false;
+
+        const km = (route.distance / 1000).toFixed(1);
+        const mins = Math.round(route.duration / 60);
+        const infoBox = document.getElementById("route-info");
+        infoBox.innerText = "🏁 " + label + " · " + km + "km (" + mins + "분)";
+        infoBox.style.display = "block";
+        document.getElementById("clearRouteBtn").style.display = "block";
+      }
+    } catch (e) {}
+  }
+
+  document.getElementById("searchBtn").onclick = async () => {
+    const query = document.getElementById("destInput").value.trim();
+    if (!query) return;
+    try {
+      const searchUrl = proto + "nominatim.openstreetmap.org" + "/search?format=json&limit=1&countrycodes=au&q=" + encodeURIComponent(query + " Queensland");
+      const res = await fetch(searchUrl);
+      const list = await res.json();
+      if (list && list.length > 0) {
+        const item = list[0];
+        destCoords = { lat: parseFloat(item.lat), lng: parseFloat(item.lon), name: query };
+        drawRoute(destCoords.lat, destCoords.lng, query);
+      } else {
+        alert("목적지를 찾을 수 없습니다. 영문 지명으로 다시 입력해 주세요.");
+      }
+    } catch (e) {}
+  };
+
+  document.getElementById("clearRouteBtn").onclick = () => {
+    if (routeLine) map.removeLayer(routeLine);
+    if (destMarker) map.removeLayer(destMarker);
+    routeLine = null; destMarker = null; destCoords = null;
+    document.getElementById("route-info").style.display = "none";
+    document.getElementById("clearRouteBtn").style.display = "none";
+    document.getElementById("destInput").value = "";
+    autoFollow = true;
+    map.setView(new Array(curLat, curLng), 16);
   };
 
   function isSchoolZoneTime() {
@@ -140,6 +270,7 @@ function initApp() {
   if ("geolocation" in navigator) {
     navigator.geolocation.watchPosition(pos => {
       const { latitude: lat, longitude: lng, speed, heading } = pos.coords;
+      curLat = lat; curLng = lng;
       let kmh = speed ? Math.round(speed * 3.6) : 0;
       if (kmh < 3) kmh = 0;
 
@@ -161,14 +292,25 @@ function initApp() {
       }
 
       let nearest = Infinity;
+      let nearestCam = null;
       cameras.forEach(c => {
         const d = getDist(lat, lng, c.lat, c.lng);
-        if (d < nearest) nearest = d;
+        if (d < nearest) {
+          nearest = d;
+          nearestCam = c;
+        }
       });
+
       const alertBox = document.getElementById("cam-alert");
-      if (nearest <= 500) {
+      if (nearest <= 500 && nearestCam) {
         alertBox.style.display = "block";
+        document.getElementById("cam-name").innerText = nearestCam.name;
         document.getElementById("cam-dist").innerText = Math.round(nearest);
+        const nowMs = Date.now();
+        if (nowMs - nearestCam.lastAlert > 60000) {
+          nearestCam.lastAlert = nowMs;
+          playBeep();
+        }
       } else {
         alertBox.style.display = "none";
       }

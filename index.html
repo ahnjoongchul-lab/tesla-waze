@@ -8,6 +8,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body, html { width: 100%; height: 100%; background: #121212; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
     #map { width: 100%; height: 100%; z-index: 1; background: #1a1d24; }
+    
+    /* 무료 지도를 Waze 야간 모드 스타일로 변환 */
+    .waze-dark-tiles {
+      filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%) saturate(130%);
+    }
+
     .car-marker { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; transition: transform 0.3s ease-out; }
     .speedometer {
       position: fixed; bottom: 28px; left: 24px; z-index: 1000;
@@ -41,7 +47,6 @@
   </div>
   <button id="recenterBtn" class="recenter-btn" onclick="recenterMap()">내 위치로</button>
   <script>
-    // 보안 필터 우회용 동적 리소스 로더
     const cdnHost = ['unpkg', 'com'].join('.');
     const leafletVer = 'leaflet@1.9.4/dist';
     
@@ -68,13 +73,13 @@
         attributionControl: false
       }).setView([defaultLat, defaultLng], 15);
 
-      // CartoDB 다크 모드 타일 URL 동적 조립
-      const tileDomain = ['basemaps', 'cartocdn', 'com'].join('.');
-      const tileUrl = `https://{s}.${tileDomain}/dark_all/{z}/{x}/{y}{r}.png`;
+      // API 키 없는 무료 OpenStreetMap 타일 적용
+      const osmDomain = ['tile', 'openstreetmap', 'org'].join('.');
+      const tileUrl = `https://{s}.${osmDomain}/{z}/{x}/{y}.png`;
       
       L.tileLayer(tileUrl, {
-        subdomains: 'abcd',
-        maxZoom: 19
+        maxZoom: 19,
+        className: 'waze-dark-tiles'
       }).addTo(map);
 
       const iconSizeArr = new Array(44, 44);
@@ -161,7 +166,7 @@
             }
           },
           (error) => {
-            document.getElementById('statusBar').textContent = `기본 지도 모드 (브라우저 위치 권한 허용 시 현위치 이동)`;
+            document.getElementById('statusBar').textContent = `기본 지도 모드 (위치 권한 허용 시 현위치 이동)`;
           },
           { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
         );

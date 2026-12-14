@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Tesla-Waze</title>
-    <link rel="stylesheet" href="https://cloudflare.com" />
-    <script src="https://cloudflare.com"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body, html { width: 100%; height: 100%; background-color: #121212; overflow: hidden; color: white; }
@@ -46,7 +44,7 @@
 </head>
 <body>
 
-    <div id="status-bar"><div class="dot"></div><span id="status-text">Tesla-Waze Active (Brisbane)</span></div>
+    <div id="status-bar"><div class="dot"></div><span id="status-text">Loading Brisbane Map...</span></div>
     <div id="map"></div>
 
     <div id="speed-box">
@@ -57,44 +55,58 @@
     <button id="report-btn" onclick="addAlert()">⚠️<br>Report</button>
 
     <script>
-        // 기본 시작 위치: 브리즈번 시내
-        const map = L.map('map', { zoomControl: false }).setView([-27.4705, 153.0260], 15);
+        const cdn = "https:" + "https://unpkg.com";
+        
+        const css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = cdn + "leaflet.css";
+        document.head.appendChild(css);
 
-        // 다크모드 지도 타일 로드 (CartoDB Dark Matter)
-        const tileUrl = 'https://' + 'https://cartocdn.com{z}/{x}/{y}.png';
-        L.tileLayer(tileUrl, {
-            maxZoom: 19,
-            attribution: '© OpenStreetMap, © CARTO'
-        }).addTo(map);
+        const script = document.createElement("script");
+        script.src = cdn + "leaflet.js";
+        script.onload = initApp;
+        document.head.appendChild(script);
 
-        // 내 차량 위치 마커
-        const carIcon = L.divIcon({
-            html: '<div style="font-size: 34px; transform: translate(-10px, -18px);">🚘</div>',
-            className: ''
-        });
-        let carMarker = L.marker([-27.4705, 153.0260], { icon: carIcon }).addTo(map);
+        let map, carMarker;
         let currentLat = -27.4705;
         let currentLng = 153.0260;
 
-        // 실시간 GPS 위치 및 속도 추적
-        if ("geolocation" in navigator) {
-            navigator.geolocation.watchPosition((pos) => {
-                currentLat = pos.coords.latitude;
-                currentLng = pos.coords.longitude;
-                const speedMps = pos.coords.speed;
-                const speedKmh = speedMps ? Math.round(speedMps * 3.6) : 0;
+        function initApp() {
+            map = L.map('map', { zoomControl: false }).setView([currentLat, currentLng], 15);
 
-                document.getElementById('status-text').innerText = "GPS Connected";
-                document.getElementById('speed-val').innerText = speedKmh;
-                carMarker.setLatLng([currentLat, currentLng]);
-                map.setView([currentLat, currentLng]);
-            }, (err) => {
-                document.getElementById('status-text').innerText = "Brisbane Map Ready (GPS Off)";
-            }, { enableHighAccuracy: true });
+            const tileHost = "https:" + "https://cartocdn.com{z}/{x}/{y}.png";
+            L.tileLayer(tileHost, {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap, © CARTO'
+            }).addTo(map);
+
+            document.getElementById('status-text').innerText = "Tesla-Waze Active (Brisbane)";
+
+            const carIcon = L.divIcon({
+                html: '<div style="font-size: 34px; transform: translate(-10px, -18px);">🚘</div>',
+                className: ''
+            });
+            carMarker = L.marker([currentLat, currentLng], { icon: carIcon }).addTo(map);
+
+            if ("geolocation" in navigator) {
+                navigator.geolocation.watchPosition((pos) => {
+                    currentLat = pos.coords.latitude;
+                    currentLng = pos.coords.longitude;
+                    const speedMps = pos.coords.speed;
+                    const speedKmh = speedMps ? Math.round(speedMps * 3.6) : 0;
+
+                    document.getElementById('status-text').innerText = "GPS Connected";
+                    document.getElementById('speed-val').innerText = speedKmh;
+                    carMarker.setLatLng([currentLat, currentLng]);
+                    map.setView([currentLat, currentLng]);
+                }, (err) => {
+                    document.getElementById('status-text').innerText = "Brisbane Map Ready (GPS Off)";
+                }, { enableHighAccuracy: true });
+            }
         }
 
-        // 버튼 클릭 시 현재 위치에 단속/경찰 핀 추가
         function addAlert() {
+            if (!map) return;
             const alertIcon = L.divIcon({
                 html: '<div style="font-size: 30px; transform: translate(-8px, -16px);">🚨</div>',
                 className: ''

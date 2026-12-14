@@ -1,168 +1,179 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tesla-Waze</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tesla-Waze">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2318181c'/%3E%3Cpath fill='%230a84ff' stroke='%23ffffff' stroke-width='6' d='M90 36L48 138l42-18 42 18z'/%3E%3C/svg%3E">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-html,body{position:fixed;inset:0;width:100%;height:100%;background:#1e2430;overflow:hidden;overscroll-behavior:none;color:#fff;display:flex}
-@keyframes overflash{0%,100%{color:#ff453a}50%{color:#ff9f9a}}
-.over-num{animation:overflash .65s infinite}
-.over-box{border-color:#ff453a !important}
-.slimit{width:54px;height:54px;border-radius:50%;background:#fff;border:5px solid #ff3b30;color:#111;font-size:20px;font-weight:900;display:flex;justify-content:center;align-items:center;cursor:pointer;flex-shrink:0}
-#dash{display:none;width:210px;height:100%;background:#161920;border-right:1.5px solid #2c3342;flex-direction:column;justify-content:space-between;align-items:center;padding:16px 14px 16px max(18px,env(safe-area-inset-left));z-index:1100;flex-shrink:0}
-#dclock{font-size:17px;font-weight:700;color:#98a2b3}
-#dgears{display:flex;gap:14px;font-size:22px;font-weight:800;color:#475467;cursor:pointer;background:#1f2533;padding:6px 16px;border-radius:14px}
-#dgears span.act{color:#fff;text-shadow:0 0 12px #0a84ff}
-#dval{font-size:76px;font-weight:800;line-height:.95}
-#dunit{font-size:14px;font-weight:700;color:#98a2b3;margin-top:4px;text-align:center}
-#d-bot{display:flex;align-items:center;gap:10px}
-#dsub{font-size:11px;color:#0a84ff;font-weight:700}
-@media(orientation:landscape) and (max-height:520px){#dash{display:flex}#spd-row{display:none}}
-#main-wrap{position:relative;flex:1;height:100%;overflow:hidden;perspective:900px;background:#1e2430}
-#map{width:100%;height:100%;z-index:1;background:#1e2430;transition:transform .45s ease}
-body.mode-3d #map{transform:rotateX(26deg) scale(1.22);transform-origin:50% 72%}
-.maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none !important}
-#top{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:max(12px,env(safe-area-inset-right));z-index:1000;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
-#srow{display:flex;gap:6px;width:100%;max-width:680px;pointer-events:auto}
-#din{flex:1;min-width:0;background:rgba(24,29,40,.92);border:1px solid rgba(255,255,255,.16);color:#fff;padding:11px 14px;border-radius:26px;font-size:15px;outline:none}
-.btn{background:#0a84ff;color:#fff;border:none;border-radius:26px;padding:0 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
-#sbtn,#abtn,#wbtn,#vbtn{background:rgba(24,29,40,.92);border:1px solid rgba(255,255,255,.16)}
-#sbtn.on,#abtn.on,#wbtn.on,#vbtn.on{border-color:#30d158;color:#30d158}
-#favrow{display:flex;gap:7px;width:100%;max-width:680px;pointer-events:auto;overflow-x:auto}
-.fchip{background:rgba(24,29,40,.9);border:1px solid rgba(255,255,255,.14);color:#f2f4f7;padding:6px 13px;border-radius:18px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
-@media(max-width:480px){#top{left:8px;right:8px}#srow{gap:4px}#din{padding:9px 10px;font-size:13px}.btn{padding:0 8px;font-size:11px}.fchip{padding:5px 10px;font-size:12px}}
-#abanner{display:none;background:rgba(255,59,48,.96);border:1.5px solid #ffd1ce;padding:10px 20px;border-radius:20px;font-size:16px;font-weight:800;box-shadow:0 8px 20px rgba(255,59,48,.5)}
-#tbt-wrap{display:none;width:100%;max-width:520px;flex-direction:column;pointer-events:auto;box-shadow:0 10px 28px rgba(0,0,0,.65);border-radius:22px;overflow:hidden;border:1.5px solid #0a84ff}
-#tbt-card{display:flex;background:rgba(20,26,38,.96);padding:12px 16px;align-items:center;gap:14px}
-#tbt-icon{font-size:34px;font-weight:900;color:#fff;width:50px;height:50px;background:#0a84ff;border-radius:14px;display:flex;justify-content:center;align-items:center;flex-shrink:0}
-#tbt-info{flex:1;min-width:0}
-#tbt-dist{font-size:22px;font-weight:900;color:#fff;line-height:1.1}
-#tbt-street{font-size:14px;font-weight:600;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-#tbt-next{display:none;background:#0f172a;padding:6px 16px;font-size:13px;font-weight:700;color:#cbd5e1;border-top:1px solid rgba(255,255,255,.1);align-items:center;gap:8px}
-#rcard{display:none;background:rgba(20,26,38,.94);border:1px solid rgba(255,255,255,.16);padding:8px 16px;border-radius:18px;pointer-events:auto;align-items:center;gap:14px}
-#rtime{font-size:15px;font-weight:800;color:#30d158}
-#rdist{font-size:12px;color:#cbd5e1}
-#cend{background:#ff3b30;color:#fff;border:none;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
-#lui{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:16px;z-index:1000;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.cbtn{background:rgba(24,29,40,.92);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:50%;width:48px;height:48px;font-size:17px;font-weight:800;cursor:pointer}
-#spd-row{display:flex;align-items:flex-end;gap:10px}
-#spd{background:rgba(24,29,40,.92);border:1.5px solid rgba(255,255,255,.16);border-radius:22px;width:100px;height:100px;display:flex;flex-direction:column;justify-content:center;align-items:center}
-#sval{font-size:38px;font-weight:800;line-height:1}
-#sunit{font-size:12px;color:#98a2b3;margin-top:4px;font-weight:600}
-#lim-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
-#lim-tag{font-size:10px;font-weight:800;color:#0a84ff;background:rgba(24,29,40,.9);padding:2px 6px;border-radius:8px}
-#rbox{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-#rmenu{display:none;flex-direction:column;gap:8px;background:rgba(24,29,40,.96);padding:12px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
-.ritem{display:flex;align-items:center;gap:10px;background:#242a38;color:#fff;border:none;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
-#rbtn{background:#ff9500;color:#fff;border:none;border-radius:50%;width:76px;height:76px;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.navpop{background:#0a84ff;color:#fff;border:none;padding:7px 12px;border-radius:10px;font-weight:700;margin-top:6px;cursor:pointer;width:100%;display:block}
-.favpop{background:#334155;color:#fff;border:none;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:700;margin-top:5px;cursor:pointer;flex:1}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Waze Style Navi - Step 1</title>
+  
+  <!-- Leaflet 지도 라이브러리 -->
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body, html { width: 100%; height: 100%; background: #121212; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+    
+    /* 전체 화면 지도 */
+    #map { width: 100%; height: 100%; z-index: 1; }
+
+    /* Waze 스타일 내 위치 화살표 아이콘 */
+    .car-marker {
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.3s ease-out;
+    }
+
+    /* 좌측 하단 속도계 위젯 */
+    .speedometer {
+      position: fixed; bottom: 28px; left: 24px; z-index: 1000;
+      width: 84px; height: 84px; border-radius: 50%;
+      background: rgba(24, 26, 32, 0.92);
+      border: 3px solid #33ccff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #ffffff;
+    }
+    .speed-val { font-size: 30px; font-weight: 800; line-height: 1; }
+    .speed-unit { font-size: 11px; color: #9aa0a6; margin-top: 4px; font-weight: 600; }
+
+    /* 우측 하단 내 위치 복귀 버튼 */
+    .recenter-btn {
+      position: fixed; bottom: 36px; right: 24px; z-index: 1000;
+      padding: 14px 20px; border-radius: 30px;
+      background: #33ccff; color: #000000;
+      font-weight: 700; font-size: 15px; border: none;
+      box-shadow: 0 4px 15px rgba(51, 204, 255, 0.4);
+      cursor: pointer; display: none;
+    }
+
+    /* 상단 GPS 상태 알림 배너 */
+    .status-bar {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 1000;
+      background: rgba(24, 26, 32, 0.85); color: #e8eaed;
+      padding: 8px 16px; border-radius: 20px; font-size: 13px;
+      backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.1);
+    }
+  </style>
 </head>
 <body>
-<div id="dash">
-<div id="dclock">12:00</div>
-<div id="dgears" onclick="cycleGear()"><span id="g-P" class="act">P</span><span id="g-R">R</span><span id="g-D">D</span></div>
-<div><div id="dval">0</div><div id="dunit">KM/H</div></div>
-<div id="d-bot"><div class="slimit" id="lim-d" onclick="cycleLimit()">50</div><div id="dsub">AUTO LIMIT</div></div>
-</div>
-<div id="main-wrap">
-<div id="top">
-<div id="srow">
-<input type="text" id="din" placeholder="Search or hold map to pin..." onkeypress="if(event.key==='Enter')searchDest()">
-<button class="btn" onclick="searchDest()">Go</button>
-<button class="btn" id="wbtn" onclick="toggleWake()">☀️ Awake</button>
-<button class="btn" id="abtn" onclick="toggleAudio()">🔇 Audio</button>
-<button class="btn" id="sbtn" onclick="setupSync()">📱 Sync</button>
-</div>
-<div id="favrow">
-<button class="fchip" onclick="goFav('home')">🏠 Home</button>
-<button class="fchip" onclick="goFav('work')">🏢 Work</button>
-<button class="fchip" id="rec-chip" style="display:none" onclick="goRecent()">🕒 Recent</button>
-<button class="fchip" onclick="resetFavs()">↺</button>
-</div>
-<div id="abanner">⚠️ Camera Ahead</div>
-<div id="tbt-wrap">
-<div id="tbt-card"><div id="tbt-icon">⬆</div><div id="tbt-info"><div id="tbt-dist">0 m</div><div id="tbt-street">Follow route</div></div></div>
-<div id="tbt-next"><span id="tbt-nicon">↳</span><span id="tbt-ntext">Then straight</span></div>
-</div>
-<div id="rcard"><div><div id="rtime">0 min</div><div id="rdist">0.0 km</div></div><button id="cend" onclick="clearRoute()">End</button></div>
-</div>
-<div id="map"></div>
-<div id="lui">
-<button class="cbtn" id="vbtn" onclick="toggle3D()">3D</button>
-<button class="cbtn" id="recenter" onclick="follow=true;map.setView([lat,lng],16)">🎯</button>
-<div id="spd-row">
-<div id="spd"><div id="sval">0</div><div id="sunit">km/h</div></div>
-<div id="lim-wrap"><div class="slimit" id="lim-p" onclick="cycleLimit()">50</div><div id="lim-tag">AUTO</div></div>
-</div>
-</div>
-<div id="rbox">
-<div id="rmenu">
-<button class="ritem" onclick="sendRep('👮','Police')">👮 Police</button>
-<button class="ritem" onclick="sendRep('📷','Speed Camera')">📷 Speed Camera</button>
-<button class="ritem" onclick="sendRep('💥','Crash')">💥 Crash</button>
-<button class="ritem" onclick="sendRep('🚧','Hazard')">🚧 Hazard</button>
-</div>
-<button id="rbtn" onclick="toggleMenu()">⚠️<br>Report</button>
-</div>
-</div>
-<script>
-const u=s=>"https://"+s.split("|").join("."),lib=u("unpkg|com/leaflet@1|9|4/dist/"),mlib=u("unpkg|com/maplibre-gl@4|7|1/dist/");
-const c=document.createElement("link");c.rel="stylesheet";c.href=lib+"leaflet.css";document.head.appendChild(c);
-const mc=document.createElement("link");mc.rel="stylesheet";mc.href=mlib+"maplibre-gl.css";document.head.appendChild(mc);
-const s=document.createElement("script");s.src=lib+"leaflet.js";s.onload=()=>{const ms=document.createElement("script");ms.src=mlib+"maplibre-gl.js";ms.onload=()=>{const gl=document.createElement("script");gl.src=u("unpkg|com/@maplibre/maplibre-gl-leaflet@0|0|22/leaflet-maplibre-gl.js");gl.onload=init;document.head.appendChild(gl)};document.head.appendChild(ms)};document.head.appendChild(s);
-let map,car,rline,rlineGlow,dmark,pinMark,lat=-27.5715,lng=153.0615,ch=localStorage.getItem("tw_ch")||"",follow=true,aud=false,gotPos=false,dest=null,rPts=[],rSteps=[],lastReroute=0,gear="P",lastHdg=null,stopTimer=0,curSpd=0,spdLim=50,isSchoolActive=false,lastLimCheck=0,lastLimLat=0,lastLimLng=0,wakeLock=null,wantWake=true,is3D=false,autoZoomed=false;
-const limits=[40,50,60,70,80,100,110],alerts=[],warned500=new Set(),warned250=new Set();
-const cams=[[-27.5718,153.0617,"Mains Rd Sunnybank"],[-27.5612,153.0631,"Mains & Kessels Rd"],[-27.5594,153.0802,"Logan & Klumpp Rd"],[-27.5758,153.0954,"M1 Eight Mile Plains"],[-27.5293,153.0487,"M1 Tarragindi"],[-27.4754,153.0357,"Main St Kangaroo Pt"],[-27.4728,153.0256,"Elizabeth St City"],[-27.4712,153.0294,"Margaret St City"],[-27.4695,153.0055,"Coronation Dr Milton"],[-27.4981,153.0336,"Ipswich Rd Gabba"],[-27.4177,153.0332,"Lutwyche Rd"],[-27.4042,153.0318,"Gympie Rd Kedron"],[-27.3621,153.0163,"Gympie Rd Aspley"],[-27.6111,153.045,"Beaudesert Rd"],[-27.6619,153.1755,"M1 Loganholme"]];
-const chargers=[[-27.4718,153.0285,"Tesla Supercharger Brisbane City"],[-27.4402,153.0688,"Tesla Supercharger Hamilton"],[-27.3615,153.0168,"Tesla Supercharger Aspley"],[-27.5618,153.0815,"Tesla Supercharger Garden City"],[-27.6385,153.1325,"Tesla Supercharger Slacks Creek"],[-27.8665,153.3145,"Tesla Supercharger Coomera"],[-27.9255,153.3375,"Tesla Supercharger Helensvale"],[-27.5785,153.0975,"Chargefox Ultra-Rapid Eight Mile Plains"]];
-function toggle3D(){is3D=!is3D;document.body.classList.toggle("mode-3d",is3D);const b=document.getElementById("vbtn");b.classList.toggle("on",is3D);b.innerText=is3D?"2D":"3D";setTimeout(()=>map&&map.invalidateSize(),300)}
-async function reqWake(){if(!wantWake||!("wakeLock"in navigator))return;try{wakeLock=await navigator.wakeLock.request("screen");document.getElementById("wbtn").classList.add("on");document.getElementById("wbtn").innerText="☀️ Awake";wakeLock.addEventListener("release",()=>{document.getElementById("wbtn").classList.remove("on");document.getElementById("wbtn").innerText="🌙 Sleep"});}catch(e){}}
-function toggleWake(){wantWake=!wantWake;if(wantWake)reqWake();else if(wakeLock){wakeLock.release();wakeLock=null;}}
-function carHtml(d){return '<div id="carrow" style="width:40px;height:40px;transform:translate(-20px,-20px) rotate('+d+'deg);transition:transform .3s"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="12" r="10" fill="rgba(10,132,255,0.28)"/><path fill="#0a84ff" stroke="#fff" stroke-width="2" d="M12 3L5.5 19.5l6.5-3.2 6.5 3.2z"/></svg></'+'div>'}
-function setGear(g){gear=g;["P","R","D"].forEach(x=>document.getElementById("g-"+x).classList.toggle("act",x===g))}
-function cycleGear(){const o=["P","R","D"];setGear(o[(o.indexOf(gear)+1)%3])}
-function updateClock(){document.getElementById("dclock").innerText=new Date().toTimeString().slice(0,5)}
-function isQldSchoolTime(){const n=new Date(),d=n.getDay();if(d===0||d===6)return false;const m=n.getHours()*60+n.getMinutes();return (m>=420&&m<=540)||(m>=840&&m<=960)}
-function updateLimitUI(){document.getElementById("lim-p").innerText=spdLim;document.getElementById("lim-d").innerText=spdLim;document.getElementById("lim-tag").innerText=isSchoolActive?"SCHOOL":"AUTO";document.getElementById("dsub").innerText=isSchoolActive?"SCHOOL 40":"AUTO LIMIT";checkOverSpeed()}
-function cycleLimit(){isSchoolActive=false;spdLim=limits[(limits.indexOf(spdLim)+1)%limits.length];updateLimitUI()}
-function checkOverSpeed(){const o=curSpd>spdLim;document.getElementById("sval").classList.toggle("over-num",o);document.getElementById("dval").classList.toggle("over-num",o);document.getElementById("spd").classList.toggle("over-box",o)}
-async function fetchAutoLimit(a,b){if(Date.now()-lastLimCheck<15000&&dist(a,b,lastLimLat,lastLimLng)<150)return;lastLimCheck=Date.now();lastLimLat=a;lastLimLng=b;try{const q='[out:json][timeout:5];(way(around:35,'+a+','+b+')["highway"];way(around:120,'+a+','+b+')["amenity"="school"];);out tags;';const data=await(await fetch(u("overpass-api|de/api/interpreter?data=")+encodeURIComponent(q))).json();if(data.elements&&data.elements.length>0){let ns=false,rt=null;for(const el of data.elements){const t=el.tags||{};if(t.amenity==="school"||(t["maxspeed:conditional"]&&t["maxspeed:conditional"].includes("40")))ns=true;if(t.highway&&!rt)rt=t;}if(ns&&isQldSchoolTime()){spdLim=40;isSchoolActive=true;updateLimitUI();return;}isSchoolActive=false;if(rt){if(rt.maxspeed){const v=parseInt(rt.maxspeed);if(!isNaN(v)){spdLim=v;updateLimitUI();return;}}const hw=rt.highway||"";spdLim=(hw==="motorway"||hw==="motorway_link")?100:(hw==="trunk"||hw==="primary")?70:(hw==="secondary"||hw==="tertiary")?60:50;updateLimitUI();}}}catch(e){}}
-function dropPin(pLat,pLng){if(pinMark)map.removeLayer(pinMark);pinMark=L.marker([pLat,pLng],{icon:L.divIcon({html:'<div style="font-size:34px;transform:translate(-12px,-30px)">📍</'+'div>',className:""})}).addTo(map);pinMark.bindPopup('<b>Pinned Location</'+'b><button class="navpop" onclick="goPin('+pLat+','+pLng+')">Navigate Here</'+'button><div style="display:flex;gap:4px"><button class="favpop" onclick="savePinFav(\'home\','+pLat+','+pLng+')">🏠 Set Home</'+'button><button class="favpop" onclick="savePinFav(\'work\','+pLat+','+pLng+')">🏢 Set Work</'+'button></'+'div>').openPopup()}
-function goPin(a,b){if(pinMark){map.removeLayer(pinMark);pinMark=null;}drawRoute(a,b,"Pinned Location",false);pub({type:"route",lat:a,lng:b,name:"Pinned Location"})}
-function savePinFav(k,a,b){localStorage.setItem("tw_fav_"+k,JSON.stringify({lat:a,lng:b,name:k==="home"?"Home":"Work"}));alert(k.toUpperCase()+" saved!")}
-async function loadNatureMap(){try{const st=await(await fetch(u("tiles|openfreemap|org/styles/dark"))).json();st.layers=st.layers.filter(l=>{const id=l.id.toLowerCase();if(id.includes("poi")||id.includes("building")||id.includes("housenumber"))return false;if(l.type==="fill"&&l.paint){if(id.includes("water"))l.paint["fill-color"]="#1d5fa3";else if(id.includes("park")||id.includes("wood")||id.includes("forest")||id.includes("grass")||id.includes("green")||id.includes("landcover"))l.paint["fill-color"]="#1f5c41";else if(id==="background")l.paint["fill-color"]="#222834";}else if(l.type==="background"&&l.paint)l.paint["background-color"]="#222834";else if(l.type==="line"&&l.paint){if(id.includes("motorway")||id.includes("trunk"))l.paint["line-color"]="#e88a3c";else if(id.includes("primary")||id.includes("secondary")||id.includes("tertiary"))l.paint["line-color"]="#6b7891";else if(id.includes("road")||id.includes("street")||id.includes("minor")||id.includes("service"))l.paint["line-color"]="#485266";else if(id.includes("water"))l.paint["line-color"]="#256bb5";}else if(l.type==="symbol"&&l.paint){l.paint["text-color"]="#dbe4f0";l.paint["text-halo-color"]="#161b24";}return true;});L.maplibreGL({style:st}).addTo(map);}catch(e){L.tileLayer(u("server|arcgisonline|com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"),{maxZoom:19,maxNativeZoom:16}).addTo(map);}}
-function init(){setInterval(updateClock,1000);updateClock();updateLimitUI();reqWake();document.addEventListener("touchstart",()=>{if(wantWake&&!wakeLock)reqWake()},{passive:true});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&wantWake)reqWake()});window.addEventListener("resize",()=>setTimeout(()=>map&&map.invalidateSize(),220));map=L.map("map",{zoomControl:false}).setView([lat,lng],15);map.on("dragstart",()=>follow=false);map.on("contextmenu",e=>dropPin(e.latlng.lat,e.latlng.lng));loadNatureMap();car=L.marker([lat,lng],{icon:L.divIcon({html:carHtml(0),className:""})}).addTo(map);cams.forEach((x,i)=>addPin(x[0],x[1],"📸",x[2],"q"+i));chargers.forEach(x=>{const m=L.marker([x[0],x[1]],{icon:L.divIcon({html:'<div style="font-size:24px;transform:translate(-8px,-12px)">⚡</'+'div>',className:""})}).addTo(map);m.bindPopup('<b>'+x[2]+'</'+'b><button class="navpop" onclick="drawRoute('+x[0]+','+x[1]+',\''+x[2]+'\',false)">Navigate Here</'+'button>')});updateRecChip();if("geolocation"in navigator)navigator.geolocation.watchPosition(p=>{const nLat=p.coords.latitude,nLng=p.coords.longitude,spd=p.coords.speed?Math.round(3.6*p.coords.speed):0;curSpd=spd;document.getElementById("sval").innerText=spd;document.getElementById("dval").innerText=spd;checkOverSpeed();if(spd>=5){stopTimer=0;const h=p.coords.heading;if(h!==null&&!isNaN(h)&&lastHdg!==null&&Math.abs(h-lastHdg)>155&&spd<18)setGear("R");else if(gear==="P"||spd>=18)setGear("D");if(h!==null&&!isNaN(h))lastHdg=h;}else{if(!stopTimer)stopTimer=Date.now();if(Date.now()-stopTimer>180000)setGear("P");}if(p.coords.accuracy>65)return;if(gotPos&&dist(lat,lng,nLat,nLng)<12&&spd<4)return;if(p.coords.heading!==null&&!isNaN(p.coords.heading)&&spd>=4){const el=document.getElementById("carrow");if(el)el.style.transform='translate(-20px,-20px) rotate('+Math.round(p.coords.heading)+'deg)'}gotPos=true;lat=nLat;lng=nLng;car.setLatLng([lat,lng]);if(follow)map.panTo([lat,lng]);checkProx();checkOffRoute();updateTBT();fetchAutoLimit(lat,lng)},null,{enableHighAccuracy:true,maximumAge:3000});startPublicComm();if(ch)startSync()}
-function toggleAudio(){aud=!aud;const b=document.getElementById("abtn");if(aud){b.classList.add("on");b.innerText="🔊 Audio";beep();say("Voice alerts on")}else{b.classList.remove("on");b.innerText="🔇 Audio"}}
-function beep(){try{const x=new(window.AudioContext||window.webkitAudioContext)(),o=x.createOscillator(),g=x.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(x.destination);o.start();setTimeout(()=>o.stop(),250)}catch(e){}}
-function say(t){if(aud&&"speechSynthesis"in window){speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(t);m.lang="en-AU";speechSynthesis.speak(m)}}
-function dist(a1,b1,a2,b2){const R=6371e3,p1=a1*Math.PI/180,p2=a2*Math.PI/180,dp=(a2-a1)*Math.PI/180,dl=(b2-b1)*Math.PI/180,x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
-function checkProx(){let n=null;for(const a of alerts){const d=dist(lat,lng,a.lat,a.lng);if(d<=500){n={...a,d:Math.round(d)};break}}const bn=document.getElementById("abanner");if(n){bn.style.display="block";bn.innerText="⚠️ "+n.label+" ("+n.d+"m)";if(!warned500.has(n.id)){warned500.add(n.id);beep();say("Caution, "+n.label+" in "+n.d+" meters")}if(n.d<=250&&!warned250.has(n.id)){warned250.add(n.id);beep();setTimeout(beep,320)}}else bn.style.display="none"}
-function checkOffRoute(){if(!dest||rPts.length===0||Date.now()-lastReroute<10000)return;let minD=99999;for(let i=0;i<rPts.length;i+=2){const d=dist(lat,lng,rPts[i][0],rPts[i][1]);if(d<minD)minD=d}if(minD>65){lastReroute=Date.now();document.getElementById("rtime").innerText="Rerouting...";say("Rerouting");drawRoute(dest.lat,dest.lng,dest.name,true)}}
-function turnArrow(m){const mod=(m.modifier||"").toLowerCase(),tp=(m.type||"").toLowerCase();return tp==="arrive"?"🏁":(tp==="roundabout"||tp==="rotary")?"↻":mod.includes("uturn")?"⤵":mod.includes("left")?"↰":mod.includes("right")?"↱":"⬆"}
-function updateTBT(){const w=document.getElementById("tbt-wrap");if(!rSteps||rSteps.length===0){w.style.display="none";return;}while(rSteps.length>1&&dist(lat,lng,rSteps[0].lat,rSteps[0].lng)<35)rSteps.shift();const st=rSteps[0],d=Math.round(dist(lat,lng,st.lat,st.lng));document.getElementById("tbt-icon").innerText=st.icon;document.getElementById("tbt-dist").innerText=d>=1000?(d/1000).toFixed(1)+" km":d+" m";document.getElementById("tbt-street").innerText=st.street||"Continue straight";w.style.display="flex";const nx=document.getElementById("tbt-next");if(rSteps.length>1){const st2=rSteps[1],d2=Math.round(dist(st.lat,st.lng,st2.lat,st2.lng));nx.style.display="flex";document.getElementById("tbt-nicon").innerText="↳ "+st2.icon;document.getElementById("tbt-ntext").innerText="Then "+(d2>=1000?(d2/1000).toFixed(1)+"km":d2+"m")+" · "+(st2.street||"turn")}else nx.style.display="none";if(follow&&d<=200&&!autoZoomed){autoZoomed=true;map.setZoom(17)}else if(follow&&d>220&&autoZoomed){autoZoomed=false;map.setZoom(15.5)}}
-async function geoAu(q){const d=await(await fetch(u("nominatim|openstreetmap|org/search?format=json&countrycodes=au&q=")+encodeURIComponent(q))).json();return d.length>0?{lat:parseFloat(d[0].lat),lng:parseFloat(d[0].lon),name:d[0].display_name.split(",")[0]}:null}
-async function goFav(k){const s=localStorage.getItem("tw_fav_"+k);if(s){const f=JSON.parse(s);drawRoute(f.lat,f.lng,f.name,false);pub({type:"route",lat:f.lat,lng:f.lng,name:f.name})}else{const q=prompt("Set "+k.toUpperCase()+" address (or hold map to pin):");if(!q)return;const r=await geoAu(q);if(r){localStorage.setItem("tw_fav_"+k,JSON.stringify(r));drawRoute(r.lat,r.lng,r.name,false);pub({type:"route",lat:r.lat,lng:r.lng,name:r.name})}else alert("Not found")}}
-function resetFavs(){if(confirm("Clear saved Home & Work?")){localStorage.removeItem("tw_fav_home");localStorage.removeItem("tw_fav_work");alert("Cleared")}}
-function updateRecChip(){const s=localStorage.getItem("tw_rec"),b=document.getElementById("rec-chip");if(s){const r=JSON.parse(s);b.style.display="inline-block";b.innerText="🕒 "+r.name}}
-function goRecent(){const s=localStorage.getItem("tw_rec");if(s){const r=JSON.parse(s);drawRoute(r.lat,r.lng,r.name,false);pub({type:"route",lat:r.lat,lng:r.lng,name:r.name})}}
-async function searchDest(){const q=document.getElementById("din").value.trim();if(!q)return;const r=await geoAu(q);if(r){localStorage.setItem("tw_rec",JSON.stringify(r));updateRecChip();drawRoute(r.lat,r.lng,r.name,false);pub({type:"route",lat:r.lat,lng:r.lng,name:r.name})}else alert("Not found")}
-async function drawRoute(a,b,n,isRe){dest={lat:a,lng:b,name:n};const d=await(await fetch(u("router|project-osrm|org/route/v1/driving/"+lng+","+lat+";"+b+","+a+"?overview=full&geometries=geojson&steps=true"))).json();if(d.routes.length>0){const r=d.routes[0];rPts=r.geometry.coordinates.map(x=>[x[1],x[0]]);const leg=r.legs&&r.legs[0];rSteps=leg?leg.steps.slice(1).map(st=>({lat:st.maneuver.location[1],lng:st.maneuver.location[0],icon:turnArrow(st.maneuver),street:st.name||(st.maneuver.type==="arrive"?n:"Next road")})):[];if(rline)map.removeLayer(rline);if(rlineGlow)map.removeLayer(rlineGlow);if(dmark)map.removeLayer(dmark);rlineGlow=L.polyline(rPts,{color:"#0040dd",weight:11,opacity:.85}).addTo(map);rline=L.polyline(rPts,{color:"#3898ff",weight:6,opacity:1}).addTo(map);dmark=L.marker([a,b]).addTo(map).bindPopup("<b>"+n+"</"+"b>");if(!isRe){dmark.openPopup();map.fitBounds(rline.getBounds(),{padding:[90,90]})}const eta=new Date(Date.now()+r.duration*1000).toTimeString().slice(0,5);document.getElementById("rtime").innerText="ETA "+eta+" · "+Math.round(r.duration/60)+" min";document.getElementById("rdist").innerText=(r.distance/1000).toFixed(1)+" km · "+n;document.getElementById("rcard").style.display="flex";updateTBT()}}
-function clearRoute(){dest=null;rPts=[];rSteps=[];autoZoomed=false;if(rline){map.removeLayer(rline);rline=null}if(rlineGlow){map.removeLayer(rlineGlow);rlineGlow=null}if(dmark){map.removeLayer(dmark);dmark=null}if(pinMark){map.removeLayer(pinMark);pinMark=null}document.getElementById("tbt-wrap").style.display="none";document.getElementById("rcard").style.display="none";document.getElementById("din").value="";follow=true;map.setView([lat,lng],16)}
-function toggleMenu(){const m=document.getElementById("rmenu");m.style.display="flex"===m.style.display?"none":"flex"}
-function sendRep(e,l){toggleMenu();const id="r"+Date.now();addPin(lat,lng,e,l,id);const p={type:"alert",lat:lat,lng:lng,emoji:e,label:l,id:id};pub(p);fetch(u("ntfy|sh/twaze_qld_public"),{method:"POST",body:JSON.stringify(p)})}
-function addPin(a,b,e,l,id){if(alerts.some(x=>x.id===id))return;alerts.push({lat:a,lng:b,label:l,id:id||Math.random()});L.marker([a,b],{icon:L.divIcon({html:'<div style="font-size:28px;transform:translate(-8px,-15px)">'+e+'</'+'div>',className:""})}).addTo(map).bindPopup("<b>"+l+"</"+"b>")}
-function setupSync(){const x=prompt("Enter private sync code:",ch);if(x){ch=x.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");localStorage.setItem("tw_ch",ch);startSync();alert("Private Sync: "+ch)}}
-function pub(x){if(ch)fetch(u("ntfy|sh/twaze_")+ch,{method:"POST",body:JSON.stringify(x)})}
-function handleNet(e){try{const w=JSON.parse(e.data);if(w.message){const m=JSON.parse(w.message);if("route"===m.type)drawRoute(m.lat,m.lng,m.name,false);if("alert"===m.type)addPin(m.lat,m.lng,m.emoji,m.label+" (Live)",m.id)}}catch(t){}}
-function startPublicComm(){new EventSource(u("ntfy|sh/twaze_qld_public/sse")).onmessage=handleNet}
-function startSync(){const b=document.getElementById("sbtn");b.classList.add("on");b.innerText="📱 "+ch;new EventSource(u("ntfy|sh/twaze_")+ch+"/sse").onmessage=handleNet}
-</script>
+
+  <div id="statusBar" class="status-bar">GPS 신호 수신 대기 중...</div>
+  <div id="map"></div>
+
+  <div class="speedometer">
+    <div id="speedVal" class="speed-val">0</div>
+    <div class="speed-unit">km/h</div>
+  </div>
+
+  <button id="recenterBtn" class="recenter-btn" onclick="recenterMap()">내 위치로</button>
+  <script>
+    // 1. 초기 지도 설정 (기본 좌표: 브리즈번 중심부, GPS 수신 즉시 현위치로 이동)
+    const map = L.map('map', {
+      zoomControl: false,
+      attributionControl: false
+    }).setView([-27.4705, 153.0260], 16);
+
+    // Waze 야간 모드 느낌의 깔끔한 다크 타일 적용
+    L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
+      maxZoom: 19
+    }).addTo(map);
+
+    // 2. Waze 스타일 화살표 마커 생성
+    const carIcon = L.divIcon({
+      className: 'custom-car-icon',
+      html: `<div id="carArrow" class="car-marker">
+              <svg width="40" height="40" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="18" fill="rgba(51, 204, 255, 0.2)" />
+                <polygon points="20,6 32,32 20,26 8,32" fill="#33ccff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+             </div>`,
+      iconSize:,
+      iconAnchor: [22, 22]
+    });
+
+    let userMarker = null;
+    let isAutoCenter = true;
+    let lastLat = null;
+    let lastLng = null;
+
+    // 사용자가 지도를 직접 드래그하면 자동 추적 일시 해제
+    map.on('dragstart', () => {
+      isAutoCenter = false;
+      document.getElementById('recenterBtn').style.display = 'block';
+    });
+
+    // '내 위치로' 버튼 클릭 시 자동 추적 재개
+    function recenterMap() {
+      isAutoCenter = true;
+      document.getElementById('recenterBtn').style.display = 'none';
+      if (lastLat && lastLng) {
+        map.setView([lastLat, lastLng], 17, { animate: true });
+      }
+    }
+
+    // 두 좌표 간 거리 계산 (정차 시 GPS 튐 방지용)
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const p1 = lat1 * Math.PI / 180;
+      const p2 = lat2 * Math.PI / 180;
+      const dp = (lat2 - lat1) * Math.PI / 180;
+      const dl = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dp/2) * Math.sin(dp/2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl/2) * Math.sin(dl/2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // 3. 실시간 GPS 추적 시작
+    if ("geolocation" in navigator) {
+      navigator.geolocation.watchPosition(
+        (position) => {
+          const { latitude, longitude, speed, heading, accuracy } = position.coords;
+          const statusBar = document.getElementById('statusBar');
+          statusBar.textContent = `GPS 연결됨 (오차 ±${Math.round(accuracy)}m)`;
+
+          // 속도 계산 (m/s -> km/h 변환, 정차 시 3km/h 미만은 0으로 처리)
+          let kmh = speed ? Math.round(speed * 3.6) : 0;
+          if (kmh < 3) kmh = 0;
+          document.getElementById('speedVal').textContent = kmh;
+
+          // 첫 위치 수신 시 마커 생성
+          if (!userMarker) {
+            userMarker = L.marker([latitude, longitude], { icon: carIcon }).addTo(map);
+            lastLat = latitude;
+            lastLng = longitude;
+            map.setView([latitude, longitude], 17);
+            return;
+          }
+
+          // 정차 중 GPS 미세 흔들림 필터링 (3미터 이상 이동했거나 속도가 있을 때만 위치 갱신)
+          const movedDist = getDistanceMeters(lastLat, lastLng, latitude, longitude);
+          if (movedDist > 3 || kmh > 0) {
+            userMarker.setLatLng([latitude, longitude]);
+            lastLat = latitude;
+            lastLng = longitude;
+
+            // 진행 방향(Heading)에 맞춰 화살표 회전
+            if (heading !== null && !isNaN(heading) && kmh > 0) {
+              const arrow = document.getElementById('carArrow');
+              if (arrow) arrow.style.transform = `rotate(${heading}deg)`;
+            }
+
+            if (isAutoCenter) {
+              map.setView([latitude, longitude], map.getZoom(), { animate: true });
+            }
+          }
+        },
+        (error) => {
+          document.getElementById('statusBar').textContent = `GPS 오류: 위치 권한을 허용해 주세요.`;
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 10000
+        }
+      );
+    } else {
+      document.getElementById('statusBar').textContent = "이 브라우저는 GPS를 지원하지 않습니다.";
+    }
+  </script>
 </body>
 </html>

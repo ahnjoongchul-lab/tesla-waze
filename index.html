@@ -4,9 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Tesla-Waze</title>
-    <!-- 무료 지도 라이브러리 (Leaflet) -->
-    <link rel="stylesheet" href="https://unpkg.com" />
-    <script src="https://unpkg.com"></script>
+    <link rel="stylesheet" href="https://cloudflare.com" />
+    <script src="https://cloudflare.com"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body, html { width: 100%; height: 100%; background-color: #121212; overflow: hidden; color: white; }
@@ -58,11 +57,12 @@
     <button id="report-btn" onclick="addAlert()">⚠️<br>Report</button>
 
     <script>
-        // 기본 시작 위치: 브리즈번 시내 (GPS 연결 시 자동 이동)
+        // 기본 시작 위치: 브리즈번 시내
         const map = L.map('map', { zoomControl: false }).setView([-27.4705, 153.0260], 15);
 
-        // 테슬라 다크모드 최적화 무료 지도 타일 (CartoDB Dark Matter)
-        L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
+        // 다크모드 지도 타일 로드 (CartoDB Dark Matter)
+        const tileUrl = 'https://' + 'https://cartocdn.com{z}/{x}/{y}.png';
+        L.tileLayer(tileUrl, {
             maxZoom: 19,
             attribution: '© OpenStreetMap, © CARTO'
         }).addTo(map);
@@ -89,7 +89,7 @@
                 carMarker.setLatLng([currentLat, currentLng]);
                 map.setView([currentLat, currentLng]);
             }, (err) => {
-                document.getElementById('status-text').innerText = "Waiting for GPS...";
+                document.getElementById('status-text').innerText = "Brisbane Map Ready (GPS Off)";
             }, { enableHighAccuracy: true });
         }
 

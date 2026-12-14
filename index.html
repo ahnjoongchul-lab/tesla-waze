@@ -11,15 +11,19 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2318181c'/%3E%3Ccircle cx='90' cy='90' r='68' fill='%232563eb' opacity='0.2'/%3E%3Cpath fill='%233b82f6' stroke='%23ffffff' stroke-width='6' stroke-linejoin='round' d='M90 36L48 138l42-18 42 18z'/%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff;display:flex}
-#dash{display:none;width:230px;height:100%;background:#141417;border-right:1.5px solid #2e2e36;flex-direction:column;justify-content:space-between;align-items:center;padding:22px 16px;z-index:1100;flex-shrink:0}
+body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff}
+#shell{width:100vw;height:100vh;display:flex;background:#121212;overflow:hidden;transition:transform .25s ease}
+body.force-land #shell{width:100vh;height:100vw;transform:rotate(90deg);transform-origin:top left;position:fixed;top:0;left:100vw}
+body.force-land #dash,body.sys-land #dash{display:flex}
+body.force-land #spd,body.sys-land #spd{display:none}
+#dash{display:none;width:225px;height:100%;background:#141417;border-right:1.5px solid #2e2e36;flex-direction:column;justify-content:space-between;align-items:center;padding:20px 14px;z-index:1100;flex-shrink:0}
 #dclock{font-size:18px;font-weight:700;color:#9ca3af;letter-spacing:1px}
-#dgears{display:flex;gap:18px;font-size:24px;font-weight:800;color:#4b5563;cursor:pointer;background:#1e1e24;padding:8px 18px;border-radius:16px;border:1px solid #2e2e36}
+#dgears{display:flex;gap:16px;font-size:24px;font-weight:800;color:#4b5563;cursor:pointer;background:#1e1e24;padding:8px 18px;border-radius:16px;border:1px solid #2e2e36}
 #dgears span.act{color:#ffffff;text-shadow:0 0 10px rgba(59,130,246,.8)}
 #dspd-wrap{display:flex;flex-direction:column;align-items:center}
-#dval{font-size:88px;font-weight:800;line-height:1;letter-spacing:-2px}
-#dunit{font-size:16px;font-weight:700;color:#9ca3af;margin-top:6px}
-#dsub{font-size:13px;color:#60a5fa;font-weight:700;text-align:center}
+#dval{font-size:84px;font-weight:800;line-height:1;letter-spacing:-2px}
+#dunit{font-size:15px;font-weight:700;color:#9ca3af;margin-top:4px}
+#dsub{font-size:12px;color:#60a5fa;font-weight:700;text-align:center}
 #main-wrap{position:relative;flex:1;height:100%;overflow:hidden}
 #map{width:100%;height:100%;z-index:1;background:#1a1a1a}
 .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
@@ -32,14 +36,14 @@ body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff;d
 #favrow{display:flex;gap:7px;width:100%;max-width:640px;pointer-events:auto;overflow-x:auto}
 .fchip{background:rgba(28,28,34,.92);border:1px solid #45454f;color:#e2e8f0;padding:7px 14px;border-radius:18px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 @media(max-width:480px){#top{left:8px;right:8px}#srow{gap:5px}#din{padding:10px 12px;font-size:13px}.btn{padding:0 10px;font-size:12px}.fchip{padding:6px 11px;font-size:12px}}
-@media(orientation:landscape) and (max-height:520px){#dash{display:flex}#spd{display:none}}
 #abanner{display:none;background:rgba(220,38,38,.96);border:2px solid #fca5a5;padding:11px 22px;border-radius:20px;font-size:17px;font-weight:800}
 #rcard{display:none;background:rgba(20,24,34,.96);border:1.5px solid #3b82f6;padding:11px 18px;border-radius:20px;pointer-events:auto;align-items:center;gap:14px}
 #rtime{font-size:19px;font-weight:800;color:#60a5fa}
 #rdist{font-size:13px;color:#cbd5e1}
 #cend{background:#ef4444;color:#fff;border:none;border-radius:12px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
 #lui{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:20px;z-index:1000;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-#recenter{background:rgba(24,24,28,.95);border:1.5px solid #45454f;color:#fff;border-radius:50%;width:50px;height:50px;font-size:21px;cursor:pointer}
+.cbtn{background:rgba(24,24,28,.95);border:1.5px solid #45454f;color:#fff;border-radius:50%;width:50px;height:50px;font-size:21px;cursor:pointer}
+.cbtn.on{border-color:#3b82f6;background:#1e3a8a}
 #spd{background:rgba(24,24,28,.95);border:2px solid #45454f;border-radius:20px;width:104px;height:104px;display:flex;flex-direction:column;justify-content:center;align-items:center}
 #sval{font-size:40px;font-weight:800;line-height:1}
 #sunit{font-size:12px;color:#a0a0ab;margin-top:4px;font-weight:600}
@@ -51,6 +55,7 @@ body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff;d
 </style>
 </head>
 <body>
+<div id="shell">
 <div id="dash">
 <div id="dclock">12:00</div>
 <div id="dgears" onclick="cycleGear()" title="Tap to toggle gear">
@@ -80,7 +85,8 @@ body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff;d
 </div>
 <div id="map"></div>
 <div id="lui">
-<button id="recenter" onclick="follow=true;map.setView([lat,lng],16)">🎯</button>
+<button class="cbtn" id="rotbtn" onclick="toggleLand()" title="Rotate Dash Mode">🔄</button>
+<button class="cbtn" id="recenter" onclick="follow=true;map.setView([lat,lng],16)">🎯</button>
 <div id="spd"><div id="sval">0</div><div id="sunit">km/h</div></div>
 </div>
 <div id="rbox">
@@ -93,11 +99,12 @@ body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff;d
 <button id="rbtn" onclick="toggleMenu()">⚠️<br>Report</button>
 </div>
 </div>
+</div>
 <script>
 const u=s=>"https://"+s.split("|").join("."),lib=u("unpkg|com/leaflet@1|9|4/dist/");
 const c=document.createElement("link");c.rel="stylesheet";c.href=lib+"leaflet.css";document.head.appendChild(c);
 const s=document.createElement("script");s.src=lib+"leaflet.js";s.onload=init;document.head.appendChild(s);
-let map,car,rline,dmark,lat=-27.5715,lng=153.0615,ch=localStorage.getItem("tw_ch")||"",follow=true,aud=false,gotPos=false,dest=null,rPts=[],lastReroute=0,gear="P",lastHdg=null,stopTimer=0;
+let map,car,rline,dmark,lat=-27.5715,lng=153.0615,ch=localStorage.getItem("tw_ch")||"",follow=true,aud=false,gotPos=false,dest=null,rPts=[],lastReroute=0,gear="P",lastHdg=null,stopTimer=0,forceLand=false;
 const alerts=[],warned=new Set();
 const cams=[[-27.5718,153.0617,"Mains Rd Sunnybank"],[-27.5612,153.0631,"Mains & Kessels Rd"],[-27.5594,153.0802,"Logan & Klumpp Rd"],[-27.5758,153.0954,"M1 Eight Mile Plains"],[-27.5293,153.0487,"M1 Tarragindi"],[-27.4754,153.0357,"Main St Kangaroo Pt"],[-27.4728,153.0256,"Elizabeth St City"],[-27.4712,153.0294,"Margaret St City"],[-27.4695,153.0055,"Coronation Dr Milton"],[-27.4981,153.0336,"Ipswich Rd Gabba"],[-27.4177,153.0332,"Lutwyche Rd"],[-27.4042,153.0318,"Gympie Rd Kedron"],[-27.3621,153.0163,"Gympie Rd Aspley"],[-27.6111,153.045,"Beaudesert Rd"],[-27.6619,153.1755,"M1 Loganholme"]];
 const chargers=[[-27.4718,153.0285,"Tesla Supercharger Brisbane City"],[-27.4402,153.0688,"Tesla Supercharger Hamilton"],[-27.3615,153.0168,"Tesla Supercharger Aspley"],[-27.5618,153.0815,"Tesla Supercharger Garden City"],[-27.6385,153.1325,"Tesla Supercharger Slacks Creek"],[-27.8665,153.3145,"Tesla Supercharger Coomera"],[-27.9255,153.3375,"Tesla Supercharger Helensvale"],[-27.5785,153.0975,"Chargefox Ultra-Rapid Eight Mile Plains"]];
@@ -105,9 +112,11 @@ function carHtml(d){return `<div id="carrow" style="width:36px;height:36px;trans
 function setGear(g){gear=g;["P","R","D"].forEach(x=>document.getElementById("g-"+x).classList.toggle("act",x===g))}
 function cycleGear(){const order=["P","R","D"];setGear(order[(order.indexOf(gear)+1)%3])}
 function updateClock(){const d=new Date();document.getElementById("dclock").innerText=d.toTimeString().slice(0,5)}
+function toggleLand(){forceLand=!forceLand;document.body.classList.toggle("force-land",forceLand);document.getElementById("rotbtn").classList.toggle("on",forceLand);setTimeout(()=>map&&map.invalidateSize(),280)}
+function checkSysLand(){const isSys=window.innerWidth>window.innerHeight&&window.innerHeight<520;document.body.classList.toggle("sys-land",isSys&&!forceLand);setTimeout(()=>map&&map.invalidateSize(),220)}
 function init(){
-setInterval(updateClock,1000);updateClock();
-window.addEventListener("resize",()=>setTimeout(()=>map&&map.invalidateSize(),200));
+setInterval(updateClock,1000);updateClock();checkSysLand();
+window.addEventListener("resize",checkSysLand);
 if("wakeLock"in navigator)navigator.wakeLock.request("screen").catch(()=>{});
 map=L.map("map",{zoomControl:false}).setView([lat,lng],15);map.on("dragstart",()=>follow=false);
 L.tileLayer(u("{s}|tile|openstreetmap|org/{z}/{x}/{y}|png"),{maxZoom:19}).addTo(map);
@@ -152,6 +161,7 @@ function startSync(){const b=document.getElementById("sbtn");b.classList.add("on
 </script>
 </body>
 </html>
+
 
 
 

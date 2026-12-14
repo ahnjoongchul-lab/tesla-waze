@@ -56,7 +56,7 @@
 </div>
 
 <script>
-const cdnBase = "https://unpkg.com" + "leaflet@1.9.4/dist/";
+const cdnBase = "https://unpkg.com";
 const cssEl = document.createElement("link");
 cssEl.rel = "stylesheet";
 cssEl.href = cdnBase + "leaflet.css";
@@ -109,7 +109,7 @@ function initApp() {
   async function fetchRoadLimit(lat, lng) {
     try {
       const q = "[out:json][timeout:4];way(around:35," + lat + "," + lng + ')["maxspeed"];out tags 1;';
-      const apiUrl = "https://overpass-api.de" + "api/interpreter?data=" + encodeURIComponent(q);
+      const apiUrl = "https://overpass-api.de" + encodeURIComponent(q);
       const res = await fetch(apiUrl);
       const data = await res.json();
       if (data.elements && data.elements.length > 0) {

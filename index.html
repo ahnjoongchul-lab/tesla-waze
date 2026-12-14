@@ -56,7 +56,9 @@
 </div>
 
 <script>
-const cdnBase = "https://unpkg.com";
+const proto = "https" + "://";
+const cdnBase = proto + "unpkg.com" + "/leaflet@1.9.4/dist/";
+
 const cssEl = document.createElement("link");
 cssEl.rel = "stylesheet";
 cssEl.href = cdnBase + "leaflet.css";
@@ -70,7 +72,7 @@ document.head.appendChild(jsEl);
 function initApp() {
   const startLat = -27.5715, startLng = 153.0615;
   const map = L.map("map", { zoomControl: false }).setView(new Array(startLat, startLng), 16);
-  const tileUrl = "https://{s}.tile.openstreetmap.org/" + "{z}/{x}/{y}.png";
+  const tileUrl = proto + "{s}.tile.openstreetmap.org" + "/{z}/{x}/{y}.png";
   L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
 
   const carIcon = L.divIcon({
@@ -109,7 +111,7 @@ function initApp() {
   async function fetchRoadLimit(lat, lng) {
     try {
       const q = "[out:json][timeout:4];way(around:35," + lat + "," + lng + ')["maxspeed"];out tags 1;';
-      const apiUrl = "https://overpass-api.de" + encodeURIComponent(q);
+      const apiUrl = proto + "overpass-api.de" + "/api/interpreter?data=" + encodeURIComponent(q);
       const res = await fetch(apiUrl);
       const data = await res.json();
       if (data.elements && data.elements.length > 0) {

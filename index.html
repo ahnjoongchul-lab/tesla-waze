@@ -16,7 +16,7 @@ body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff}
 #sbtn,#abtn{background:rgba(34,34,40,.95);border:1.5px solid #45454f}
 #sbtn.on,#abtn.on{border-color:#00e676;color:#00e676}
 @media(max-width:480px){#top{left:8px;right:8px}#srow{gap:5px}#din{padding:10px 12px;font-size:13px}.btn{padding:0 10px;font-size:12px}}
-#abanner{display:none;background:rgba(220,38,38,.96);border:2px solid #fca5a5;padding:12px 24px;border-radius:22px;font-size:18px;font-weight:800;box-shadow:0 6px 20px rgba(220,38,38,.6)}
+#abanner{display:none;background:rgba(220,38,38,.96);border:2px solid #fca5a5;padding:12px 24px;border-radius:22px;font-size:18px;font-weight:800}
 #rcard{display:none;background:rgba(20,24,34,.96);border:1.5px solid #3b82f6;padding:12px 20px;border-radius:22px;pointer-events:auto;align-items:center;gap:16px}
 #rtime{font-size:20px;font-weight:800;color:#60a5fa}
 #rdist{font-size:14px;color:#cbd5e1}
@@ -61,43 +61,17 @@ body,html{width:100%;height:100%;background:#121212;overflow:hidden;color:#fff}
 const u=s=>"https://"+s.split("|").join("."),lib=u("unpkg|com/leaflet@1|9|4/dist/");
 const c=document.createElement("link");c.rel="stylesheet";c.href=lib+"leaflet.css";document.head.appendChild(c);
 const s=document.createElement("script");s.src=lib+"leaflet.js";s.onload=init;document.head.appendChild(s);
-let map,car,rline,dmark,lat=-27.5715,lng=153.0615,hdg=0,ch=localStorage.getItem("tw_ch")||"",follow=true,aud=false,gotPos=false;
+let map,car,rline,dmark,lat=-27.5715,lng=153.0615,ch=localStorage.getItem("tw_ch")||"",follow=true,aud=false,gotPos=false;
 const alerts=[],warned=new Set();
-const cams=[
-[-27.5718,153.0617,"Camera Mains Rd & McCullough St (Sunnybank)"],
-[-27.5612,153.0631,"Camera Mains Rd & Kessels Rd (MacGregor)"],
-[-27.5594,153.0802,"Camera Logan Rd & Klumpp Rd (Garden City)"],
-[-27.5758,153.0954,"Speed Camera Pacific Mwy (Eight Mile Plains)"],
-[-27.5293,153.0487,"Speed Camera Pacific Mwy (Tarragindi)"],
-[-27.4754,153.0357,"Speed Camera Main St (Kangaroo Point)"],
-[-27.4728,153.0256,"Camera Elizabeth St & George St (City)"],
-[-27.4712,153.0294,"Camera Margaret St & Alice St (City)"],
-[-27.4695,153.0055,"Camera Coronation Dr (Milton)"],
-[-27.4981,153.0336,"Camera Ipswich Rd (Woolloongabba)"],
-[-27.4177,153.0332,"Camera Lutwyche Rd (Lutwyche)"],
-[-27.4042,153.0318,"Camera Gympie Rd (Kedron)"],
-[-27.3621,153.0163,"Camera Gympie Rd (Aspley)"],
-[-27.6111,153.0450,"Camera Beaudesert Rd (Calamvale)"],
-[-27.6619,153.1755,"Speed Camera Pacific Mwy (Loganholme)"]
-];
-function carHtml(deg){return `<div id="carrow" style="width:36px;height:36px;transform:translate(-18px,-18px) rotate(${deg}deg);transition:transform .3s ease"><svg viewBox="0 0 24 24" width="36" height="36"><path fill="#3b82f6" stroke="#fff" stroke-width="2" d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg></div>`;}
+const cams=[[-27.5718,153.0617,"Mains Rd Sunnybank"],[-27.5612,153.0631,"Mains & Kessels Rd"],[-27.5594,153.0802,"Logan & Klumpp Rd"],[-27.5758,153.0954,"M1 Eight Mile Plains"],[-27.5293,153.0487,"M1 Tarragindi"],[-27.4754,153.0357,"Main St Kangaroo Pt"],[-27.4728,153.0256,"Elizabeth St City"],[-27.4712,153.0294,"Margaret St City"],[-27.4695,153.0055,"Coronation Dr Milton"],[-27.4981,153.0336,"Ipswich Rd Gabba"],[-27.4177,153.0332,"Lutwyche Rd"],[-27.4042,153.0318,"Gympie Rd Kedron"],[-27.3621,153.0163,"Gympie Rd Aspley"],[-27.6111,153.045,"Beaudesert Rd"],[-27.6619,153.1755,"M1 Loganholme"]];
+function carHtml(d){return `<div id="carrow" style="width:36px;height:36px;transform:translate(-18px,-18px) rotate(${d}deg);transition:transform .3s"><svg viewBox="0 0 24 24" width="36" height="36"><path fill="#3b82f6" stroke="#fff" stroke-width="2" d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg></div>`}
 function init(){
 if("wakeLock"in navigator)navigator.wakeLock.request("screen").catch(()=>{});
-map=L.map("map",{zoomControl:false}).setView([lat,lng],15);
-map.on("dragstart",()=>follow=false);
+map=L.map("map",{zoomControl:false}).setView([lat,lng],15);map.on("dragstart",()=>follow=false);
 L.tileLayer(u("{s}|tile|openstreetmap|org/{z}/{x}/{y}|png"),{maxZoom:19}).addTo(map);
 car=L.marker([lat,lng],{icon:L.divIcon({html:carHtml(0),className:""})}).addTo(map);
 cams.forEach((x,i)=>addPin(x[0],x[1],"📸",x[2],"q"+i));
-if("geolocation"in navigator)navigator.geolocation.watchPosition(p=>{
-const nLat=p.coords.latitude,nLng=p.coords.longitude,spd=p.coords.speed?Math.round(3.6*p.coords.speed):0;
-document.getElementById("sval").innerText=spd;
-if(p.coords.accuracy>65)return;
-if(gotPos&&dist(lat,lng,nLat,nLng)<12&&spd<4)return;
-if(p.coords.heading!==null&&!isNaN(p.coords.heading)&&spd>=4){hdg=Math.round(p.coords.heading);const el=document.getElementById("carrow");if(el)el.style.transform=`translate(-18px,-18px) rotate(${hdg}deg)`;}
-gotPos=true;lat=nLat;lng=nLng;car.setLatLng([lat,lng]);
-if(follow&&!rline)map.panTo([lat,lng]);
-checkProx();
-},null,{enableHighAccuracy:true,maximumAge:3000});
+if("geolocation"in navigator)navigator.geolocation.watchPosition(p=>{const nLat=p.coords.latitude,nLng=p.coords.longitude,spd=p.coords.speed?Math.round(3.6*p.coords.speed):0;document.getElementById("sval").innerText=spd;if(p.coords.accuracy>65)return;if(gotPos&&dist(lat,lng,nLat,nLng)<12&&spd<4)return;if(p.coords.heading!==null&&!isNaN(p.coords.heading)&&spd>=4){const el=document.getElementById("carrow");if(el)el.style.transform=`translate(-18px,-18px) rotate(${Math.round(p.coords.heading)}deg)`}gotPos=true;lat=nLat;lng=nLng;car.setLatLng([lat,lng]);if(follow&&!rline)map.panTo([lat,lng]);checkProx()},null,{enableHighAccuracy:true,maximumAge:3000});
 if(ch)startSync();
 }
 function toggleAudio(){aud=!aud;const b=document.getElementById("abtn");if(aud){b.classList.add("on");b.innerText="🔊 Audio";beep();say("Voice alerts on")}else{b.classList.remove("on");b.innerText="🔇 Audio"}}
@@ -110,7 +84,10 @@ async function drawRoute(a,b,n){const d=await(await fetch(u(`router|project-osrm
 function clearRoute(){if(rline){map.removeLayer(rline);rline=null}if(dmark){map.removeLayer(dmark);dmark=null}document.getElementById("rcard").style.display="none";document.getElementById("din").value="";follow=true;map.setView([lat,lng],15)}
 function toggleMenu(){const m=document.getElementById("rmenu");m.style.display="flex"===m.style.display?"none":"flex"}
 function sendRep(e,l){toggleMenu();const id="r"+Date.now();addPin(lat,lng,e,l,id);pub({type:"alert",lat:lat,lng:lng,emoji:e,label:l,id:id})}
-function addPin(a,b,e,l,id){alerts.push({lat:a,lng:b,label:l,id:id||Math.random()});L.marker([a,b],{icon:L.divIcon({html:<div style="font-size:28px;transform:translate(-8px,-15px)">${e}</div>,className:""})}).addTo(map).bindPopup(<b>${l}</b>)}
+function addPin(a,b,e,l,id){alerts.push({lat:a,lng:b,label:l,id:id||Math.random()});L.marker([a,b],{icon:L.divIcon({html:`<div style="font-size:28px;transform:translate(-8px,-15px)">${e}</div>`,className:""})}).addTo(map).bindPopup(`<b>${l}</b>`)}
 function setupSync(){const x=prompt("Enter sync code:",ch);if(x){ch=x.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");localStorage.setItem("tw_ch",ch);startSync();alert("Synced: "+ch)}}
 function pub(x){if(ch)fetch(u("ntfy|sh/twaze_")+ch,{method:"POST",body:JSON.stringify(x)})}
 function startSync(){const b=document.getElementById("sbtn");b.classList.add("on");b.innerText="📱 "+ch;new EventSource(u("ntfy|sh/twaze_")+ch+"/sse").onmessage=e=>{try{const w=JSON.parse(e.data);if(w.message){const m=JSON.parse(w.message);if("route"===m.type)drawRoute(m.lat,m.lng,m.name);if("alert"===m.type)addPin(m.lat,m.lng,m.emoji,m.label,m.id)}}catch(t){}}}
+</script>
+</body>
+</html>

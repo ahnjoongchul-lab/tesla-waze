@@ -9,24 +9,19 @@
         body, html { width: 100%; height: 100%; background: #121212; overflow: hidden; color: white; }
         #map { width: 100%; height: 100%; z-index: 1; background: #1a1a1a; }
         .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
-
         #top-panel { position: absolute; top: 18px; left: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
         #search-row { display: flex; gap: 8px; width: 100%; max-width: 560px; pointer-events: auto; }
         #dest-input { flex: 1; background: rgba(24,24,28,0.94); border: 1.5px solid #3a3a42; color: white; padding: 13px 18px; border-radius: 28px; font-size: 16px; outline: none; }
-        #dest-input:focus { border-color: #3b82f6; }
         .top-btn { background: #2563eb; color: white; border: none; border-radius: 28px; padding: 0 20px; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
         #sync-btn { background: rgba(34,34,40,0.94); border: 1.5px solid #3a3a42; }
         #sync-btn.connected { border-color: #00e676; color: #00e676; }
-
         #route-card { display: none; background: rgba(20,24,34,0.95); border: 1.5px solid #3b82f6; padding: 12px 22px; border-radius: 22px; pointer-events: auto; align-items: center; gap: 18px; }
         #route-time { font-size: 20px; font-weight: 800; color: #60a5fa; }
         #route-dist { font-size: 14px; color: #cbd5e1; }
         #clear-route { background: #ef4444; color: white; border: none; border-radius: 14px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
-
         #speed-box { position: absolute; bottom: 28px; left: 28px; z-index: 1000; background: rgba(24,24,28,0.92); border: 2px solid #3a3a42; border-radius: 20px; width: 110px; height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
         #speed-val { font-size: 42px; font-weight: 800; line-height: 1; }
         #speed-unit { font-size: 13px; color: #a0a0ab; margin-top: 4px; font-weight: 600; }
-
         #report-container { position: absolute; bottom: 28px; right: 28px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
         #report-menu { display: none; flex-direction: column; gap: 8px; background: rgba(24,24,28,0.95); padding: 12px; border-radius: 22px; border: 1.5px solid #3a3a42; }
         .rep-item { display: flex; align-items: center; gap: 10px; background: #27272f; color: white; border: none; padding: 12px 18px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; text-align: left; }
@@ -45,10 +40,8 @@
             <button id="clear-route" onclick="clearRoute()">End</button>
         </div>
     </div>
-
     <div id="map"></div>
     <div id="speed-box"><div id="speed-val">0</div><div id="speed-unit">km/h</div></div>
-
     <div id="report-container">
         <div id="report-menu">
             <button class="rep-item" onclick="sendReport('👮', 'Police')">👮 Police</button>
@@ -58,7 +51,6 @@
         </div>
         <button id="report-btn" onclick="toggleMenu()">⚠️<br>Report</button>
     </div>
-
     <script>
         const u = (s) => "https://" + s.split("|").join(".");
         const lib = u("unpkg|com/leaflet@1|9|4/dist/");
@@ -72,10 +64,8 @@
         function initApp() {
             map = L.map('map', { zoomControl: false }).setView([lat, lng], 15);
             L.tileLayer(u("{s}|tile|openstreetmap|org/{z}/{x}/{y}|png"), { maxZoom: 19 }).addTo(map);
-
             const carIcon = L.divIcon({ html: '<div style="font-size:34px;transform:translate(-10px,-18px);">🚘</div>', className: '' });
             carMarker = L.marker([lat, lng], { icon: carIcon }).addTo(map);
-
             if ("geolocation" in navigator) {
                 navigator.geolocation.watchPosition((pos) => {
                     lat = pos.coords.latitude; lng = pos.coords.longitude;
@@ -92,7 +82,7 @@
             if (!q) return;
             const res = await fetch(u("nominatim|openstreetmap|org/search?format=json&countrycodes=au&q=") + encodeURIComponent(q));
             const data = await res.json();
-            if (data && data.length > 0) {
+            if (data.length > 0) {
                 const dLat = parseFloat(data[0].lat), dLng = parseFloat(data[0].lon), name = data[0].display_name.split(',')[0];
                 drawRoute(dLat, dLng, name);
                 pubSync({ type: 'route', lat: dLat, lng: dLng, name: name });
@@ -102,7 +92,7 @@
         async function drawRoute(dLat, dLng, name) {
             const res = await fetch(u(`router|project-osrm|org/route/v1/driving/${lng},${lat};${dLng},${dLat}?overview=full&geometries=geojson`));
             const data = await res.json();
-            if (data.routes && data.routes.length > 0) {
+            if (data.routes.length > 0) {
                 const r = data.routes[0];
                 const coords = r.geometry.coordinates.map(c => [c[1], c[0]]);
                 if (routeLine) map.removeLayer(routeLine);
@@ -142,7 +132,7 @@
 
         function setupSync() {
             const code = prompt("Enter secret sync code (e.g. mytesla99):", ch);
-            if (code && code.trim()) {
+            if (code) {
                 ch = code.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
                 localStorage.setItem("tw_ch", ch);
                 startSync();
@@ -163,3 +153,11 @@
             es.onmessage = (e) => {
                 try {
                     const w = JSON.parse(e.data);
+                    if (w.message) {
+                        const m = JSON.parse(w.message);
+if (m.type === 'route') drawRoute(m.lat, m.lng, m.name);
+if (m.type === 'alert') addPin(m.lat, m.lng, m.emoji, m.label);
+}
+} catch (err) {}
+};
+}

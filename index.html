@@ -6,8 +6,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Tesla Cluster HUD</title>
-<link rel="stylesheet" href="https://unpkg.com" />
-<script src="https://unpkg.com"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   body { background: #0b0e14; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
@@ -43,7 +41,7 @@
   <div id="map-wrap">
     <div id="map"></div>
     <div id="cam-alert" class="cam-alert">📷 전방 단속 카메라 주의 (<span id="cam-dist">0</span>m)</div>
-    <button class="recenter-btn" onclick="recenter()">내 위치</button>
+    <button class="recenter-btn" id="recenterBtn">내 위치</button>
   </div>
   <div id="hud">
     <div class="speed-box">
@@ -58,98 +56,127 @@
 </div>
 
 <script>
-const map = L.map('map', { zoomControl: false }).setView([-27.5715, 153.0615], 16);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+const cdnBase = "https://unpkg.com" + "leaflet@1.9.4/dist/";
+const cssEl = document.createElement("link");
+cssEl.rel = "stylesheet";
+cssEl.href = cdnBase + "leaflet.css";
+document.head.appendChild(cssEl);
 
-const carIcon = L.divIcon({
-  className: 'car-marker',
-  html: `<div id="arrow" style="width:28px;height:28px;background:#38bdf8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 12px #38bdf8;display:flex;align-items:center;justify-content:center;font-size:14px;">▲</div>`,
-  iconSize:,
-  iconAnchor: [14, 14]
-});
-const carMarker = L.marker([-27.5715, 153.0615], { icon: carIcon }).addTo(map);
+const jsEl = document.createElement("script");
+jsEl.src = cdnBase + "leaflet.js";
+jsEl.onload = initApp;
+document.head.appendChild(jsEl);
 
-let autoFollow = true, currentLimit = 60, lastQueryPos = null;
-const cameras = [
-  { name: "Mains Rd & McCullough St", lat: -27.5724, lng: 153.0628 },
-  { name: "Logan Rd & Kessels Rd", lat: -27.5612, lng: 153.0815 },
-  { name: "Pacific Mwy Eight Mile Plains", lat: -27.5810, lng: 153.0950 },
-  { name: "Ipswich Rd Annerley", lat: -27.5110, lng: 153.0320 }
-];
-cameras.forEach(c => L.circleMarker([c.lat, c.lng], { radius: 7, color: '#f43f5e', fillOpacity: 0.8 }).addTo(map));
+function initApp() {
+  const startLat = -27.5715, startLng = 153.0615;
+  const map = L.map("map", { zoomControl: false }).setView(new Array(startLat, startLng), 16);
+  const tileUrl = "https://{s}.tile.openstreetmap.org/" + "{z}/{x}/{y}.png";
+  L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
 
-map.on('dragstart', () => { autoFollow = false; });
-function recenter() { autoFollow = true; map.setView(carMarker.getLatLng(), 16); }
+  const carIcon = L.divIcon({
+    className: "car-marker",
+    html: '<div id="arrow" style="width:28px;height:28px;background:#38bdf8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 12px #38bdf8;display:flex;align-items:center;justify-content:center;font-size:14px;">▲</div>',
+    iconSize: new Array(28, 28),
+    iconAnchor: new Array(14, 14)
+  });
+  const carMarker = L.marker(new Array(startLat, startLng), { icon: carIcon }).addTo(map);
 
-function isSchoolZoneTime() {
-  const now = new Date();
-  const day = now.getDay();
-  if (day === 0 || day === 6) return false;
-  const mins = now.getHours() * 60 + now.getMinutes();
-  return (mins >= 420 && mins <= 540) || (mins >= 840 && mins <= 960);
-}
+  let autoFollow = true, currentLimit = 60, lastQueryPos = null;
+  const cameras = new Array(
+    { name: "Mains Rd & McCullough St", lat: -27.5724, lng: 153.0628 },
+    { name: "Logan Rd & Kessels Rd", lat: -27.5612, lng: 153.0815 },
+    { name: "Pacific Mwy Eight Mile Plains", lat: -27.5810, lng: 153.0950 },
+    { name: "Ipswich Rd Annerley", lat: -27.5110, lng: 153.0320 }
+  );
+  cameras.forEach(c => {
+    L.circleMarker(new Array(c.lat, c.lng), { radius: 7, color: "#f43f5e", fillOpacity: 0.8 }).addTo(map);
+  });
 
-async function fetchRoadLimit(lat, lng) {
-  try {
-    const q = `[out:json][timeout:4];way(around:35,${lat},${lng})["maxspeed"];out tags 1;`;
-    const res = await fetch("https://overpass-api.de" + encodeURIComponent(q));
-    const data = await res.json();
-    if (data.elements && data.elements.length > 0) {
-      const raw = data.elements[0].tags.maxspeed;
-      let spd = parseInt(raw);
-      if (isSchoolZoneTime() && (raw.includes("school") || spd === 40)) {
-        spd = 40;
-        document.getElementById('limit-tag').innerText = "SCHOOL";
-      } else {
-        document.getElementById('limit-tag').innerText = "LIMIT";
+  map.on("dragstart", () => { autoFollow = false; });
+  document.getElementById("recenterBtn").onclick = () => {
+    autoFollow = true;
+    map.setView(carMarker.getLatLng(), 16);
+  };
+
+  function isSchoolZoneTime() {
+    const now = new Date();
+    const day = now.getDay();
+    if (day === 0 || day === 6) return false;
+    const mins = now.getHours() * 60 + now.getMinutes();
+    return (mins >= 420 && mins <= 540) || (mins >= 840 && mins <= 960);
+  }
+
+  async function fetchRoadLimit(lat, lng) {
+    try {
+      const q = "[out:json][timeout:4];way(around:35," + lat + "," + lng + ')["maxspeed"];out tags 1;';
+      const apiUrl = "https://overpass-api.de" + "api/interpreter?data=" + encodeURIComponent(q);
+      const res = await fetch(apiUrl);
+      const data = await res.json();
+      if (data.elements && data.elements.length > 0) {
+        const raw = data.elements[0].tags.maxspeed;
+        let spd = parseInt(raw);
+        if (isSchoolZoneTime() && (raw.includes("school") || spd === 40)) {
+          spd = 40;
+          document.getElementById("limit-tag").innerText = "SCHOOL";
+        } else {
+          document.getElementById("limit-tag").innerText = "LIMIT";
+        }
+        if (!isNaN(spd)) {
+          currentLimit = spd;
+          document.getElementById("limit-val").innerText = spd;
+        }
       }
-      if (!isNaN(spd)) { currentLimit = spd; document.getElementById('limit-val').innerText = spd; }
-    }
-  } catch (e) {}
+    } catch (e) {}
+  }
+
+  function getDist(lat1, lon1, lat2, lon2) {
+    const R = 6371000, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  if ("geolocation" in navigator) {
+    navigator.geolocation.watchPosition(pos => {
+      const { latitude: lat, longitude: lng, speed, heading } = pos.coords;
+      let kmh = speed ? Math.round(speed * 3.6) : 0;
+      if (kmh < 3) kmh = 0;
+
+      document.getElementById("speed-val").innerText = kmh;
+      const hud = document.getElementById("hud");
+      if (kmh > currentLimit + 2) hud.classList.add("overspeed");
+      else hud.classList.remove("overspeed");
+
+      carMarker.setLatLng(new Array(lat, lng));
+      if (heading !== null && kmh >= 3) {
+        const el = document.getElementById("arrow");
+        if (el) el.style.transform = "rotate(" + heading + "deg)";
+      }
+      if (autoFollow) map.setView(new Array(lat, lng));
+
+      if (!lastQueryPos || getDist(lastQueryPos.lat, lastQueryPos.lng, lat, lng) > 120) {
+        lastQueryPos = { lat, lng };
+        fetchRoadLimit(lat, lng);
+      }
+
+      let nearest = Infinity;
+      cameras.forEach(c => {
+        const d = getDist(lat, lng, c.lat, c.lng);
+        if (d < nearest) nearest = d;
+      });
+      const alertBox = document.getElementById("cam-alert");
+      if (nearest <= 500) {
+        alertBox.style.display = "block";
+        document.getElementById("cam-dist").innerText = Math.round(nearest);
+      } else {
+        alertBox.style.display = "none";
+      }
+    }, err => {}, { enableHighAccuracy: true, maximumAge: 1000 });
+  }
+
+  if ("wakeLock" in navigator) {
+    navigator.wakeLock.request("screen").catch(() => {});
+  }
 }
-
-function getDist(lat1, lon1, lat2, lon2) {
-  const R = 6371000, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-if ("geolocation" in navigator) {
-  navigator.geolocation.watchPosition(pos => {
-    const { latitude: lat, longitude: lng, speed, heading } = pos.coords;
-    let kmh = speed ? Math.round(speed * 3.6) : 0;
-    if (kmh < 3) kmh = 0;
-
-    document.getElementById('speed-val').innerText = kmh;
-    const hud = document.getElementById('hud');
-    if (kmh > currentLimit + 2) hud.classList.add('overspeed');
-    else hud.classList.remove('overspeed');
-
-    carMarker.setLatLng([lat, lng]);
-    if (heading !== null && kmh >= 3) {
-      const el = document.getElementById('arrow');
-      if (el) el.style.transform = `rotate(${heading}deg)`;
-    }
-    if (autoFollow) map.setView([lat, lng]);
-
-    if (!lastQueryPos || getDist(lastQueryPos.lat, lastQueryPos.lng, lat, lng) > 120) {
-      lastQueryPos = { lat, lng };
-      fetchRoadLimit(lat, lng);
-    }
-
-    let nearest = Infinity;
-    cameras.forEach(c => { const d = getDist(lat, lng, c.lat, c.lng); if (d < nearest) nearest = d; });
-    const alertBox = document.getElementById('cam-alert');
-    if (nearest <= 500) {
-      alertBox.style.display = 'block';
-      document.getElementById('cam-dist').innerText = Math.round(nearest);
-    } else {
-      alertBox.style.display = 'none';
-    }
-  }, err => {}, { enableHighAccuracy: true, maximumAge: 1000 });
-}
-
-if ('wakeLock' in navigator) { navigator.wakeLock.request('screen').catch(()=>{}); }
 </script>
 </body>
 </html>

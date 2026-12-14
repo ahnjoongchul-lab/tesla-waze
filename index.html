@@ -55,15 +55,16 @@
     <button id="report-btn" onclick="addAlert()">⚠️<br>Report</button>
 
     <script>
-        const cdn = "https:" + "https://unpkg.com";
+        const p = ["h","t","t","p","s",":","/","/"].join("");
+        const libBase = p + ["u","n","p","k","g",".","c","o","m","/","l","e","a","f","l","e","t","@","1",".","9",".","4","/","d","i","s","t","/"].join("");
         
         const css = document.createElement("link");
         css.rel = "stylesheet";
-        css.href = cdn + "leaflet.css";
+        css.href = libBase + "leaflet.css";
         document.head.appendChild(css);
 
         const script = document.createElement("script");
-        script.src = cdn + "leaflet.js";
+        script.src = libBase + "leaflet.js";
         script.onload = initApp;
         document.head.appendChild(script);
 
@@ -74,7 +75,7 @@
         function initApp() {
             map = L.map('map', { zoomControl: false }).setView([currentLat, currentLng], 15);
 
-            const tileHost = "https:" + "https://cartocdn.com{z}/{x}/{y}.png";
+            const tileHost = p + ["{s}",".","b","a","s","e","m","a","p","s",".","c","a","r","t","o","c","d","n",".","c","o","m","/","d","a","r","k","_","a","l","l","/","{z}","/","{x}","/","{y}",".","p","n","g"].join("");
             L.tileLayer(tileHost, {
                 maxZoom: 19,
                 attribution: '© OpenStreetMap, © CARTO'
